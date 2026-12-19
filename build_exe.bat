@@ -30,6 +30,11 @@ rem (and 1.ats when present), verify playback advances, that an Excel workbook
 rem export succeeds, and that the TC job reads a TC workbook. A crash exits with a negative NTSTATUS code, which
 rem "if errorlevel 1" would miss, so the exit code must be exactly 0.
 rem Throw-away preferences keep builds out of the developer's recent files.
+if exist local\data\2.seq goto :smoke
+echo.
+echo Built but not smoke-tested (local\data\2.seq is missing): %CD%\release\FLIR_Thermal_Player.exe
+exit /b 0
+:smoke
 set "FLIR_SETTINGS_FILE=%TEMP%\flir-build-smoke-settings.ini"
 set "BUILD_PATH=%PATH%"
 set "PATH=%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\Wbem"

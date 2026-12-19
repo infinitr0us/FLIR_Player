@@ -165,7 +165,9 @@ The smoke test opens each recording, checks that playback advances, exports
 an Excel workbook and runs a TC fit. It runs with a Windows-only `PATH`, so
 nothing from Conda can stand in for a missing bundled DLL, and requires an
 exit code of exactly 0. Only a successful smoke test marks the release
-metadata as verified. A build that fails the smoke test exits with code 2.
+metadata as verified. A build that fails the smoke test exits with code 2;
+without `local/data/2.seq` the script says so and stops after the build,
+leaving the release marked unverified.
 
 ## Code conventions
 
