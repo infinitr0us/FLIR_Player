@@ -111,7 +111,11 @@ recording are skipped when those are absent, so a bare clone and CI run the
 SDK-independent part. `tests/conftest.py` looks for the samples in the
 git-ignored `local/data/` folder: `1.ats`, `2.seq`, `3.csq` and
 `a700_clip.seq` (a short A700 SEQ clip with a saved ResearchIR workspace).
-Provide your own recordings under those names to run more of the suite.
+The data tests check exact frame counts, timings and calibration values of the
+maintainer's sample files, so other recordings under those names make them
+fail rather than run. A test is skipped when its source, or a helper or
+fixture it uses, names a missing sample, so keep these names out of tests
+that do not read the file.
 
 - **CI** (GitHub Actions, Windows, Python 3.11) installs the newest allowed
   versions of the dependencies and has no SDK. A test that builds fake SDK

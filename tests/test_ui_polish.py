@@ -410,7 +410,7 @@ def test_temporal_tab_has_labelled_controls_instead_of_a_repeated_title(qapp) ->
 
 def test_long_messages_scroll_without_rewrapping_lines_that_fit(qapp) -> None:
     from flir_player.widgets import MessageDialog
-    one = MessageDialog("warning", "Batch extract", "file_1.ats: failed (the SDK refused it)")
+    one = MessageDialog("warning", "Batch extract", "file_0.ats: failed (the SDK refused it)")
     many = MessageDialog("warning", "Batch extract",
                          "\n".join(f"file_{i}.ats: failed (the SDK refused it)" for i in range(40)))
     try:
