@@ -44,7 +44,6 @@ from .calibration import (
     sdk_version,
     user_calibration_risk,
     set_unit_safely,
-    write_parameters,
 )
 from .geometry import quad_label_width, roi_coordinates
 from .jobs import JobCancelled, OutputTransaction
@@ -60,7 +59,6 @@ from .zones import ENDS as ZONE_ENDS, MAX_GAP, MAX_LEAN, MAX_ZONES, ZoneSpec
 ROI_SET_FORMAT = "flir-player-roi-set"
 EXCEL_COLUMNS = 16_384
 AREA_STATS = ("mean", "max", "min")
-EXTRA_STATS = ("median", "p95")
 ROI_KINDS = ("cursor", "rect", "ellipse", "line", "quad")
 ROI_POINTS = {"cursor": 1, "quad": 4}  # points per kind; the others take 2
 
@@ -622,8 +620,6 @@ def bin_counts(values: np.ndarray, bins: int, apparent=None) -> np.ndarray:
     return np.concatenate([counts, means])
 
 
-_saturation_threshold = saturation_threshold  # kept for callers of the old name
-
 
 def collect_source(im: Any, spec: SourceSpec, times: np.ndarray, options: ExportOptions,
                    report: CalibrationReport, *, progress: Callable[[int], None] | None = None,
@@ -733,7 +729,6 @@ def collect_source(im: Any, spec: SourceSpec, times: np.ndarray, options: Export
         for roi in data:
             if joined:
                 continue  # each row's status came with its preset (_join_row)
-            low = roi.counts.get("min", roi.counts.get("value"))
             high = roi.counts.get("max", roi.counts.get("value"))
             present = np.isfinite(high)
             if report.verified:

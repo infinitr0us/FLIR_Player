@@ -131,8 +131,6 @@ def _pretty_value(value: Any) -> str:
     return str(value)
 
 
-_base_frame_rate = preset_frame_rate  # kept for callers of the old name
-
 
 def _cadence_info(im: Any, span_seconds: float, stored_frames: int) -> CadenceInfo | None:
     """Compare stored frames against the capture grid the preset rate implies.
@@ -206,13 +204,6 @@ def _superframing_presets(im: Any) -> tuple[PresetRange, ...]:
                                    min_k=float(preset.min_temp) if calibrated else None,
                                    max_k=float(preset.max_temp) if calibrated else None))
     return tuple(presets) if len(presets) >= 2 else ()
-
-
-def lowest_preset(presets: tuple[PresetRange, ...]) -> int | None:
-    """The superframing preset with the lowest calibrated range (closest to TC temperatures), or None."""
-    if not presets:
-        return None
-    return min(presets, key=lambda p: p.min_k if p.min_k is not None else math.inf).index
 
 
 def joined_presets(presets: tuple[PresetRange, ...]) -> Preset:

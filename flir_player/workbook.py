@@ -20,21 +20,19 @@ import re
 import shutil
 import tempfile
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 import xlsxwriter
 from xlsxwriter.utility import xl_col_to_name, xl_rowcol_to_cell
 
-from .excel_export import AREA_STATS, EXCEL_COLUMNS, ExportData, RoiData, SourceData, same_parameters
+from .excel_export import EXCEL_COLUMNS, ExportData, RoiData, SourceData, same_parameters
 from .fff import describe_parameters
 from .jobs import JobCancelled
 from .radiometry import (
     KELVIN,
     STATUS_LABELS,
     AtmosphereConstants,
-    Calibration,
     MeasurementParameters,
     coefficients,
     compensated_signal,
@@ -1203,7 +1201,6 @@ class _Writer:
             self._check(i)
             logger_row(i)
             r = first_row + i
-            R = r + 1
             data_r = HEADER_ROWS + i
             t_cell = xl_rowcol_to_cell(r, c0)
             i_cell = xl_rowcol_to_cell(r, c0 + 1)
@@ -1215,7 +1212,7 @@ class _Writer:
                              f"-INDEX({tct},{i_cell})),NA())", self.f_eps, "#N/A")
             for layout in self.tc_layouts:
                 cols = self.tc_cols[layout.number]
-                name, src = layout.name, layout.src
+                name = layout.name
                 inputs = match_cache[layout.number]
                 ws.write_number(r, cols["use"], int(inputs["use"][i]), self.f_input_int)
                 if not layout.source.report.verified:
@@ -1337,7 +1334,6 @@ class _Writer:
         for layout in layouts:
             inputs = self._match_cache[layout.number]
             fit = inputs["fit"] == 1
-            cal = layout.source.report.calibration
             p = self._params(layout)
             # "scored": the Fit rows the highest candidate gives a temperature (the pairs table's Rows used);
             # "scored_own": those 1.00 does, for the ROI's own value

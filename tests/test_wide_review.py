@@ -202,7 +202,7 @@ def test_w6_statistics_of_another_recording_with_the_same_name_size_and_time_are
     _cache_files(tmp_path, "new", fingerprint=np.array("aaa"))
     assert _load_cache(tmp_path, "new", "aaa") is not None
     assert _load_cache(tmp_path, "new", "bbb") is None
-    _cache_files(tmp_path, "old")  # a cache from before 0.7.5 has no fingerprint: still used
+    _cache_files(tmp_path, "old")  # a cache from before 0.8.0 has no fingerprint: still used
     assert _load_cache(tmp_path, "old", "bbb") is not None
 
 

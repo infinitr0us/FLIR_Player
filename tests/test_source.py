@@ -9,10 +9,10 @@ import pytest
 from flir_player.source import (
     OBJECT_PARAMETER_FIELDS,
     FlirVideoSource,
-    _base_frame_rate,
     _cadence_info,
     _cadence_rows,
 )
+from flir_player.sdktime import preset_frame_rate
 
 
 SAMPLES = Path(__file__).resolve().parents[1] / "local" / "data"
@@ -176,9 +176,9 @@ def test_base_rate_ignores_unavailable_and_invalid_presets() -> None:
         _FakePreset(available=True, valid=False, rate=30.0),  # SDK placeholder value
         _FakePreset(available=True, valid=True, rate=60.0),
     )
-    assert _base_frame_rate(imager) == pytest.approx(60.0)
-    assert _base_frame_rate(_FakeImager(_FakePreset(True, False, 30.0))) == 0.0
-    assert _base_frame_rate(_FakeImager()) == 0.0
+    assert preset_frame_rate(imager) == pytest.approx(60.0)
+    assert preset_frame_rate(_FakeImager(_FakePreset(True, False, 30.0))) == 0.0
+    assert preset_frame_rate(_FakeImager()) == 0.0
 
 
 @pytest.mark.parametrize(

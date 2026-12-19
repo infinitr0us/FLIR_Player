@@ -51,7 +51,6 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSlider,
     QSpinBox,
-    QStyle,
     QTabWidget,
     QTableWidget,
     QTableWidgetItem,
@@ -94,19 +93,6 @@ ICON_MUTED = "#97A1AF"
 ICON_DISABLED = "#5F6B7A"
 ICON_ACCENT = "#F5A524"
 ICON_ON_ACCENT = "#241A05"
-
-
-def tinted_icon(icon: QIcon, color: str, size: int = 24) -> QIcon:
-    pixmap = icon.pixmap(size, size)
-    painter = QPainter(pixmap)
-    painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
-    painter.fillRect(pixmap.rect(), QColor(color))
-    painter.end()
-    return QIcon(pixmap)
-
-
-def standard_icon(widget: QWidget, standard, color: str = ICON_TEXT, size: int = 24) -> QIcon:
-    return tinted_icon(widget.style().standardIcon(standard), color, size)
 
 
 def awesome_icon(name: str, color: str = ICON_TEXT) -> QIcon:

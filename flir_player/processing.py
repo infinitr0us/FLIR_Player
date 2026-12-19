@@ -17,10 +17,7 @@ import numpy as np
 
 from .models import RoiShape, RoiStats
 
-POINT_FILTERS: tuple[str, ...] = ("gain", "offset", "exp", "ln", "sqrt")
-SPATIAL_FILTERS: tuple[str, ...] = ("gaussian", "average", "median")
 TEMPORAL_FILTERS: tuple[str, ...] = ("min", "max", "average", "subtract")
-FILE_OPERATIONS: tuple[str, ...] = ("subtract", "add", "multiply", "divide")
 
 
 @dataclass(frozen=True, slots=True)

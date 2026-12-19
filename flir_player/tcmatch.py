@@ -22,8 +22,11 @@ The method of the 0922 battery test, made reusable:
    nearby pixels that match almost as well (the position uncertainty).
 3. ``select_events`` picks the stretches to fit by rules that never look at
    how well IR and TC agree: TC working and hot enough, no flames in front of
-   the spot (flicker), IR inside the calibrated range.
-4. ``fit_event`` fits the emissivity per event; ``analyse`` adds the spread
+   the spot (flicker), IR inside the calibrated range. Inside each stretch the
+   fit then leaves out the rows no emissivity in (0, 1] can explain
+   (``no_emissivity_fits``: IR at ε = 1 more than 20 K outside the span
+   between the TC and the reflected temperature).
+4. ``fit_eps`` fits the emissivity per event; ``analyse`` adds the spread
    over the candidate pixels and checks that the events agree with each other
    (an emissivity fitted on one event should predict the others).
 
@@ -524,7 +527,7 @@ def _accumulate(im, frames, frame_times, step, region, progress, abort, cache_di
 
 def _load_cache(cache_dir: Path, key: str, fingerprint: str | None = None):
     """The saved statistics, or None when there are none, they are unreadable, or they were taken from a
-    recording whose content differs (same name, size and time, another file: caches from 0.7.5 on)."""
+    recording whose content differs (same name, size and time, another file: caches from 0.8.0 on)."""
     meta = cache_dir / f"{key}_meta.npz"
     if not meta.exists():
         return None
@@ -2164,7 +2167,7 @@ class SavedRun:
     run_info: bool = True  # False: written before 0.7.1, without the TC file's path, hash and the parameters
     tc_sha256: str | None = None  # the logger file's content when fitted (None: not recorded)
     tc_candidates: tuple[Path, ...] = ()  # where else a moved logger file with that content may be
-    files: tuple[str, ...] | None = None  # the files the run wrote ("figure", ...); None: not recorded (before 0.7.5)
+    files: tuple[str, ...] | None = None  # the files the run wrote ("figure", ...); None: not recorded (before 0.8.0)
 
 
 def _source_parts(source: str) -> tuple[str, str | None]:
@@ -2306,7 +2309,7 @@ def load_saved_run(saved: SavedRun) -> RunOutput:
     files = {key: saved.folder / name for key, name in names.items() if (saved.folder / name).is_file()
              and (saved.files is None or key in saved.files)}
     parameters, known = saved.parameters, saved.run_info
-    reflected = saved.options.reflected_c  # results from before 0.7.5 did not keep it with their parameters
+    reflected = saved.options.reflected_c  # results from before 0.8.0 did not keep it with their parameters
     if reflected is not None and known:
         if parameters is not None:
             parameters = {**parameters, "reflected_temp": float(reflected) + KELVIN}
