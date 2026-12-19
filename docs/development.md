@@ -32,6 +32,10 @@ Notes on FileSDK 2026.1:
 - `extract()` overwrites its destination at once and returns success even
   after the abort callback fired, so cancellation is detected by the player
   (`jobs.extract_recording`).
+- Object-parameter writes take effect on every format, ATS included.
+- A ResearchIR workspace saved into a recording (an XML record at its end)
+  can override the file's object parameters, and the SDK applies it on open;
+  `fff.saved_object_parameters` reads it.
 - With FileSDK 5.0.1, switching units on recordings that carry a ResearchIR
   user calibration can crash the process inside the SDK; 2026.1 is clean.
 
@@ -126,7 +130,8 @@ that do not read the file.
 - **Live Excel tests** (opt-in, need Microsoft Excel): set
   `FLIR_EXCEL_LIVE=1` to run the `*_live.py` modules, which open written
   workbooks in Excel through COM and check that Excel computes what the
-  writer cached.
+  writer cached. Their COM calls retry while Excel answers "call rejected"
+  (busy).
 - **Performance parity** (`tests/test_perf_parity.py`): SDK-vs-NumPy
   whole-image statistics across units and edge cases, float32 colorization
   tolerance parity against the float64 reference, request coalescing, prefetch
@@ -239,10 +244,16 @@ new reason.
   per-camera clock correction.
 - **TC fit method:** the search correlates raw counts with each TC's
   blackbody signal (linear whatever the emissivity), not apparent
-  temperatures; events are chosen by rules that never compare IR with TC
-  (inside an event, only the seconds no emissivity from 0 to 1 can explain are
-  left out); a TC's value is the median of its used events, and a common value is given only
-  when the TCs agree.
+  temperatures, with which a neighbouring pixel can win; events are chosen by
+  rules that never compare IR with TC (inside an event, only the seconds no
+  emissivity from 0 to 1 can explain are left out); a TC's value is the median
+  of its used events, and a common value is given only when the TCs agree.
+  `below_range` (fitting IR below the calibrated range) stays off by default.
+- **Flame on a TC:** a TC reading more than 30 K above any of its readings in
+  the previous 5 s is not fitted from 5 s before that reading until 30 s after
+  it (`flame_free`). A cap on the heating rate (it removed most of a good
+  event) and a joint fit of emissivity and the TC's response lag (it found no
+  lag and no gain) were tried instead and rejected.
 - **TC tables:** `TcTable.index` looks a channel up by exact name, then a
   unique name in any case, then a number, then a unique prefix; ambiguity
   raises `AmbiguousChannel`. Headers in °F and in kelvin are refused, but "K"
