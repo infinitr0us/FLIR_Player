@@ -26,11 +26,12 @@ from flir_player.style import apply_app_theme
 # Sample-data / SDK availability guards
 #
 # A large part of the suite needs the proprietary FLIR File SDK (the ``fnv``
-# package) and real recordings placed in ``local/data/`` (``1.ats`` and
-# ``2.seq``). Neither is distributed with this project. When either is missing
-# the affected tests are skipped instead of erroring, so a bare clone (and CI)
-# still runs the pure-logic tests. When both are present — as on a developer
-# machine with its own recordings — nothing is skipped and the full suite runs.
+# package) and the maintainer's sample recordings in ``local/data/`` (``1.ats``,
+# ``2.seq``, ``3.csq`` and ``a700_clip.seq``). Neither is distributed with this
+# project. When one is missing the tests that need it are skipped instead of
+# erroring, so a bare clone (and CI) still runs the pure-logic tests. The
+# sample tests check exact values of those files, so other recordings under
+# the same names make them fail.
 # ---------------------------------------------------------------------------
 _SAMPLES = Path(__file__).resolve().parents[1] / "local" / "data"
 _SDK_AVAILABLE = importlib.util.find_spec("fnv") is not None

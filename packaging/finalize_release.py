@@ -118,7 +118,7 @@ def main() -> int:
     (RELEASE_DIR / "README.txt").write_text(
         README_TEMPLATE.format(
             version=VERSION, underline="=" * len(title), build_date=build_date,
-            verification=(f"Verified on {build_date}: bundled smoke test exited 0, playback advanced, an Excel workbook was exported and a TC fit ran."
+            verification=(f"Verified on {build_date}: bundled smoke test exited 0, playback advanced, an Excel workbook was exported and the TC job read a TC workbook."
                           if args.smoke_tested else "This build has not been smoke-test verified.")
         ),
         encoding="utf-8",

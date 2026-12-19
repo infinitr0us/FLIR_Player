@@ -49,7 +49,9 @@ behave are in [Using the player](docs/player.md).
   marked export-controlled (EAR99). Obtain the wheel for your Python version
   from FLIR. The player is tested with **FileSDK 2026.1.2** (recommended). It
   still runs with 5.0.1, but that version can crash when switching units on
-  recordings with a ResearchIR user calibration.
+  recordings with a ResearchIR user calibration. FileSDK 2026.1 needs the
+  Microsoft Visual C++ runtime 14.40 or newer (a current Visual C++
+  Redistributable).
 
 ## Install and run
 

@@ -15,8 +15,9 @@ tests you must obtain the SDK from FLIR and install it yourself. See the
 How the code is organized, its conventions, the tests and the release steps
 are described in [docs/development.md](docs/development.md).
 
-**Please never commit any of the following** (they are covered by
-`.gitignore`, but double-check before pushing):
+**Please never commit any of the following.** `.gitignore` covers most of
+them, but not logger exports saved as `.txt`, `.tsv` or `.dat`, nor documents
+in other formats, so check `git status` before every commit:
 
 - FLIR File SDK wheels or native binaries (`*.whl`, `fnv/`, DLLs)
 - Thermal recordings (`*.ats`, `*.seq`, `*.csq`, `*.sfmov`, `*.fff`, `*.ptw`)
@@ -68,7 +69,9 @@ files, so they cannot run on other recordings; see
 
 Please use the issue templates. Include your OS, Python version, the FLIR File
 SDK version, the recording format involved (SEQ/ATS/CSQ/…), and steps to
-reproduce. Do **not** attach proprietary recordings or SDK binaries to issues.
+reproduce. Do **not** attach proprietary recordings or SDK binaries to issues,
+and check screenshots and logs for anything that is not yours to share (file
+paths, test names, measured values).
 
 ## License
 

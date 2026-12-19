@@ -2438,7 +2438,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("recording")
     parser.add_argument("tc_file")
     parser.add_argument("--out", help="results folder (default: <recording>_tcmatch, the player's; "
-                                      "existing results there are replaced)")
+                                      "the files this run writes replace those there)")
     parser.add_argument("--cache", help="folder that keeps the sampled statistics between runs")
     parser.add_argument("--sheet", help="workbook sheet with the TC data (default: one named like TC data)")
     parser.add_argument("--time-column", help="header of the TC file's time column (default: found)")

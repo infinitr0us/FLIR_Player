@@ -77,5 +77,7 @@ the player, with other defaults than the dialog: it uses every TC channel
 (`--channels` picks some), searches every time offset (`--near-clocks` gives
 the dialog's default), keeps no statistics between runs (`--cache FOLDER`),
 and writes into the player's results folder `<recording>_tcmatch`, replacing
-what is there without asking (`--out FOLDER` writes elsewhere).
+the files it writes there without asking (`--out FOLDER` writes elsewhere). An
+older figure or workbook that a run does not write stays; `result.json` lists
+the files of the last run.
 `--help` lists the other options.

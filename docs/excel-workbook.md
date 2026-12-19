@@ -16,8 +16,7 @@ those counts, so they follow the Settings sheet:
   width (equal pixel numbers where no temperature can be computed). Areas use
   bins above 400 pixels, or above a smaller size when the pixels would not fit
   Excel's 16,384 columns. On a flame-adjacent box of 11,200 pixels the binned
-  mean was within 0.01 K of the exact one; the Validation sheet reports the
-  error of each workbook. Samples outside the
+  mean was within 0.01 K of the exact one. Samples outside the
   camera's calibrated range are shown grey (extrapolated), saturated ones red.
   An area measured by its mean signal is grey only when its mean count is
   outside the range (a clipped pixel still marks it saturated).
@@ -40,7 +39,7 @@ those counts, so they follow the Settings sheet:
   range and not saturated, and the time is inside the sheet's window. Every
   emissivity is scored on the same rows: one that leaves some of them without
   a temperature (hot surroundings can do this) gets no score, and the score
-  over all TCs needs a score for every TC. Type the result as the emissivity
+  over all TCs needs a score for every ROI and TC pair that takes part. Type the result as the emissivity
   on Settings and every zone follows.
 - **Summary, Charts, ROI Map, Validation, Source:** peaks, times to
   thresholds and TC statistics; charts grouped by ROI name across recordings;

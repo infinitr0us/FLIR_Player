@@ -127,8 +127,9 @@ that do not read the file.
 - **Settings:** the suite redirects preferences to a temporary INI file
   (`FLIR_SETTINGS_FILE`), so it never writes the registry. Probe scripts that
   create the main window should set `FLIR_SETTINGS_FILE` themselves.
-- **Live Excel tests** (opt-in, need Microsoft Excel): set
-  `FLIR_EXCEL_LIVE=1` to run the `*_live.py` modules, which open written
+- **Live Excel tests** (opt-in, need desktop Microsoft Excel and pywin32,
+  `pip install pywin32`; some also the SDK): set `FLIR_EXCEL_LIVE=1`
+  (PowerShell: `$env:FLIR_EXCEL_LIVE = "1"`) to run the `*_live.py` modules, which open written
   workbooks in Excel through COM and check that Excel computes what the
   writer cached. Their COM calls retry while Excel answers "call rejected"
   (busy).
@@ -189,7 +190,9 @@ FileSDK 2026.1 needs 14.40 or newer. The build log lists the runtime it
 bundled.
 
 The smoke test opens each recording, checks that playback advances, exports
-an Excel workbook and runs a TC fit. It runs with a Windows-only `PATH`, so
+an Excel workbook, and runs the TC job on a small region with a generated TC
+workbook (a recording without a factory calibration passes when the job stops
+at the calibration check). It runs with a Windows-only `PATH`, so
 nothing from Conda can stand in for a missing bundled DLL, and requires an
 exit code of exactly 0. Only a successful smoke test marks the release
 metadata as verified. A build that fails the smoke test exits with code 2;
@@ -219,7 +222,10 @@ Threads, jobs and output:
   (Excel export, TC fit) borrow its handle on the decoder thread.
 - State failures are routed through `DecoderThread.state_failed(request_id, …)`.
 - Exports publish through `jobs.OutputTransaction(replace=<confirmed paths>)`:
-  only files the user confirmed are replaced, and a backup is never lost.
+  only files the user confirmed are replaced, and a backup is never lost. The
+  ROI set the Excel export saves next to the recording is written directly,
+  before the job (see [Using the player](player.md#analysis-and-export-behavior)),
+  and the TC command line replaces its own result files without asking.
 - Bitmask exports report on `DecoderThread.bitmasks_finished`;
   `export_finished` belongs to jobs that own the export progress dialog.
 - Value controls (fixed range, isotherms, segmentation) re-seed only on a
