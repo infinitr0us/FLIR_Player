@@ -64,6 +64,11 @@ Modules marked Qt-free in their docstring (`excel_export`, `tcdata`,
 `tcmatch`, `zones`, `presets`, `orientation`) must stay importable without a
 GUI.
 
+Outside the package: `tests/` (pytest), `packaging/` (PyInstaller spec, icon,
+version resource, release metadata), `build_exe.bat`, `run.bat`, and
+`scripts/readme_screenshot.py`, which renders `docs/images/player.png` from
+the sample `local/data/2.seq`.
+
 ## Architecture
 
 `DecoderThread` is the sole owner of the FLIR File SDK object. It returns

@@ -30,15 +30,21 @@ SEQ, ATS, SFMOV, CSQ, FFF, PTW, or radiometric TIFF recording. You can also
 drag a supported file onto the window or pass its path as the first
 command-line argument. The Open button's dropdown lists recent recordings.
 
-Features: timestamp-accurate playback with play-range markers and looping;
-counts/object-signal/temperature/radiance units; measurement (object)
-parameters; box/ellipse/line/spot ROIs with statistics, temporal, profile,
-and histogram plots; metadata and source panels; zoom, pan, and minimap;
-plateau-equalization AGC; isotherms; segmentation; image flip; 11 palettes
-plus a custom palette editor; reference-frame file operation; point,
-spatial, and temporal filters; still export (PNG/BMP/JPEG/TIFF 16-bit and
-32-bit float) with composition options; MP4/WMV movie export; image-series
-export; ROI bitmask export; clip extract and batch extract (ATS).
+Features: timestamp-accurate playback with play-range markers, looping and
+a constant-rate mode; counts/object-signal/temperature/radiance units;
+measurement (object) parameters; box/ellipse/line/spot ROIs with statistics,
+temporal, profile, and histogram plots; metadata and source panels; zoom,
+pan, and minimap; plateau-equalization AGC; isotherms; segmentation; image
+flips and 90-degree turns; 11 palettes plus a custom palette editor;
+reference-frame file operation; point, spatial, and temporal filters; still
+export (PNG/BMP/JPEG/TIFF 16-bit and 32-bit float) with composition options;
+MP4/WMV movie export; image-series export; ROI bitmask export; clip extract
+and batch extract (ATS).
+
+For fire tests: Excel workbooks with raw counts and live temperature
+formulas (TC Compare, Emissivity Match); emissivity fitted from
+thermocouples; cell zones over a battery module; superframing cameras
+(A8303sc) with presets joined or one at a time.
 
 This is a single-file GUI build. Python, Conda, and the source checkout are
 not required on the target computer. Initial startup may take a few seconds
@@ -112,7 +118,7 @@ def main() -> int:
     (RELEASE_DIR / "README.txt").write_text(
         README_TEMPLATE.format(
             version=VERSION, underline="=" * len(title), build_date=build_date,
-            verification=(f"Verified on {build_date}: bundled smoke test exited 0, playback advanced and an Excel workbook was exported."
+            verification=(f"Verified on {build_date}: bundled smoke test exited 0, playback advanced, an Excel workbook was exported and a TC fit ran."
                           if args.smoke_tested else "This build has not been smoke-test verified.")
         ),
         encoding="utf-8",

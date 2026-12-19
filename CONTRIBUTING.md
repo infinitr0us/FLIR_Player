@@ -53,7 +53,8 @@ names the tests look for.
 
 1. Fork the repository and create a topic branch off `main`.
 2. Keep changes focused; match the surrounding code style (the codebase uses
-   `from __future__ import annotations`, type hints, and small modules).
+   `from __future__ import annotations`, type hints, and Qt-free engine modules
+   where possible; see [docs/development.md](docs/development.md)).
 3. Add or update tests for behavior changes. Prefer tests that work on synthetic
    NumPy data (no SDK required) where possible, so CI can run them.
 4. Make sure `python -m pytest -q` passes locally.

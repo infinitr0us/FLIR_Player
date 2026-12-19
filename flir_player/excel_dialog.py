@@ -921,8 +921,8 @@ class ExcelExportDialog(FramelessDialog):
             if "A700" in self.metadata.camera_model and by_clocks:
                 parts.append(f"The A700 clock can run slow. {fix}")
             elif "A8303" in self.metadata.camera_model and by_clocks:
-                parts.append("The A8303 clock and the logger's can differ by a minute or more (the A8303 ran 76 s "
-                             f"ahead on the 1006 test a). {fix}")
+                parts.append("The A8303 clock and the logger's can differ by a minute or more (76 s on one "
+                             f"test). {fix}")
             self.tc_label.setText(" ".join(parts))
             self.tc_label.setToolTip(self._tc_clock.note if self._tc_clock is not None else
                                      self._tc_table.clock_note if self._tc_table is not None else "")

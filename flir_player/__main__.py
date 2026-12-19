@@ -15,8 +15,9 @@ from .style import apply_app_theme
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Modern FLIR thermal video player")
-    parser.add_argument("recording", nargs="?", help="Optional SEQ, ATS, SFMOV, or CSQ file")
+    parser = argparse.ArgumentParser(description="FLIR Thermal Player")
+    parser.add_argument("recording", nargs="?",
+                        help="Optional SEQ, ATS, SFMOV, CSQ, FFF, PTW or radiometric TIFF file")
     parser.add_argument("--smoke-test", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--smoke-output", type=Path, help=argparse.SUPPRESS)
     return parser
