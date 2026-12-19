@@ -128,7 +128,7 @@ class TcTable:
 
 
 def read_tc_table(path: str | Path, *, sheet: str | None = None, time_column: int | str | None = None) -> TcTable:
-    """Read a logger export (.xlsx/.xlsm/.csv/.txt/.tsv); raises ValueError on no data.
+    """Read a logger export (.xlsx/.xlsm/.csv/.txt/.tsv/.dat); raises ValueError on no data.
 
     Without ``sheet``, a workbook's sheet named like TC data ("TC", "Thermocouples",
     "Temperature") is preferred, else the one with the most rows; a note names the sheet used.
@@ -140,7 +140,8 @@ def read_tc_table(path: str | Path, *, sheet: str | None = None, time_column: in
     elif suffix in TEXT_SUFFIXES:
         sheets = {path.stem: _text_rows(path)}
     else:
-        raise ValueError(f"{path.name}: unsupported TC file type (use .xlsx, .csv or .txt)")
+        raise ValueError(f"{path.name}: unsupported TC file type "
+                         f"(use {', '.join(WORKBOOK_SUFFIXES + TEXT_SUFFIXES)})")
     if sheet is not None:
         if sheet not in sheets:
             raise ValueError(f"{path.name} has no sheet {sheet!r} (sheets: {', '.join(sheet_names(path))})")

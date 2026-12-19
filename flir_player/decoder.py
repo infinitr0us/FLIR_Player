@@ -235,8 +235,9 @@ class DecoderThread(QThread):
         (a step back); otherwise the one at or after it.
 
         Frame reads are idempotent and the GUI discards stale request IDs, so
-        coalescing pending "frame" commands cannot reorder anything; state
-        changes keep strict FIFO order.
+        coalescing pending "frame" commands cannot reorder anything; filter
+        states are latest-wins too (``request_filters``), other state changes
+        keep strict FIFO order.
         """
         payload = (int(index), int(request_id), bool(need_clip), bool(need_metadata)) + ((-1,) if snap < 0 else ())
         with self._commands.not_empty:

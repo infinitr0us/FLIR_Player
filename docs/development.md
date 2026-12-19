@@ -75,14 +75,15 @@ the sample `local/data/2.seq`.
 detached NumPy frames to the main thread and keeps a byte-budgeted LRU cache
 (64 MiB by default) of recent packets. Interactive frame requests are
 latest-wins: stale queued seek/scrub work is coalesced away before the SDK
-touches it, while state changes (unit, parameters, corrections, filters,
-exports) keep strict FIFO order.
+touches it. Filter states are latest-wins too (each replaces the whole filter
+state), while the other state changes (unit, parameters, corrections, ROIs,
+references, exports) keep strict FIFO order.
 
 Playback uses an absolute media clock anchored to each recording's frame
 timestamps, so a recording that dropped frames during capture plays back as
 unevenly as it was recorded; that wobble is in the file, not the player.
-Constant-rate mode (`R`) re-anchors the same clock to frame index × the
-recording's average rate instead, which paces frames evenly and preserves the
+Constant-rate mode (`R`) re-anchors the same clock to frame number divided by
+the recording's average rate instead, which paces frames evenly and preserves the
 total duration; the elapsed-time readout keeps showing recorded time, so it
 steps across the gaps. A recording whose timestamps run slow (see
 `sdktime.frame_rate`) is paced and timed by frame number at the camera rate
@@ -223,15 +224,18 @@ Excel workbook (`workbook.py`):
 These were weighed in reviews and chosen on purpose; change them only for a
 new reason.
 
-- **TC fit time match:** near the camera and logger clocks by default, with no
-  fallback to a whole-recording search when nothing matches there (a warning
-  instead): on a fire that spreads cell by cell, TC shapes alone can put the
-  match tens of minutes off. When nothing matches near the clocks, the fit
-  tries the neighbouring whole hours. No hidden per-camera clock correction.
+- **TC fit time match:** near the camera and logger clocks by default. When
+  no TC matches there, the fit tries the neighbouring whole hours and then
+  stops with a warning instead of searching the whole recording: on a fire
+  that spreads cell by cell, TC shapes alone can put the match tens of minutes
+  off. The whole recording is searched (with a warning) only when no place
+  near the clocks holds enough TC data, or a clock is missing. No hidden
+  per-camera clock correction.
 - **TC fit method:** the search correlates raw counts with each TC's
   blackbody signal (linear whatever the emissivity), not apparent
-  temperatures; events are chosen by rules that never compare IR with TC; a
-  TC's value is the median of its events, and a common value is given only
+  temperatures; events are chosen by rules that never compare IR with TC
+  (inside an event, only the seconds no emissivity from 0 to 1 can explain are
+  left out); a TC's value is the median of its used events, and a common value is given only
   when the TCs agree.
 - **TC tables:** `TcTable.index` looks a channel up by exact name, then a
   unique name in any case, then a number, then a unique prefix; ambiguity

@@ -6,8 +6,10 @@ Temperatures are Excel formulas over the stored counts, so editing the
 emissivity, reflected temperature, transmission or window cells on Settings
 recalculates every value, chart and summary. Only classic worksheet functions
 are used (SUMPRODUCT, MEDIAN, INDEX/MATCH, AGGREGATE), so the workbook also
-works outside Microsoft 365. Every formula carries its result for the initial
-settings, computed with the same model, for viewers that do not recalculate.
+works outside Microsoft 365. The temperature formulas carry their results for
+the initial settings, computed with the same model, for viewers that do not
+recalculate; the TC Compare comparisons and the Summary's TC statistics carry
+#N/A or a dash until Excel recalculates.
 
 Data, Counts and Pixels share row numbers: row r of each describes the same
 sample. Sheets are written row by row (constant-memory mode).

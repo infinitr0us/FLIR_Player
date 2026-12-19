@@ -10,9 +10,10 @@ and ROI the raw counts are kept:
 * spots: the pixel's count;
 * areas up to ``pixel_limit`` pixels: every pixel's count, so Excel computes an
   exact mean temperature for any emissivity;
-* larger areas: equal-count bins (pixel count and mean count per bin), whose
-  mean temperature Excel computes to within the error the Validation sheet
-  reports.
+* larger areas: bins of equal apparent-temperature width (equal pixel numbers
+  where no temperature can be computed), with the pixel count and mean count
+  per bin, whose mean temperature Excel computes to within the error the
+  Validation sheet reports.
 
 Extremes and percentiles are stored as counts too; they convert exactly.
 """

@@ -91,7 +91,8 @@
   rate, and the same composition options.
 - Numbered image-series export with a frame-skip pattern and an optional
   per-frame statistics CSV.
-- ROI bitmask export (one PNG mask per ROI, via the File SDK).
+- ROI bitmask export (one PNG mask per ROI, with the same pixel coverage as
+  the statistics).
 - Extract: trim a recording to a frame range (with optional decimation) into a
   new ATS file, with progress and cancel. Note: the File SDK only extracts
   from ATS sources.
@@ -183,7 +184,10 @@ mapping.
 Exports and extracts stage their output and publish only after successful
 completion. An existing file is replaced only after you confirm it (the Save
 dialog's own prompt counts), and a failed job restores what it replaced;
-export dialogs suggest unused names. Clip extraction still requires a new
+export dialogs suggest unused names. One exception: the ROI set the Excel
+export saves next to the recording (*Save the ROI set and ignition frame next
+to the recording*, on by default) is written when the export starts, replaces
+an earlier one without asking, and stays if the export fails. Clip extraction still requires a new
 filename. Source aliases are always rejected. Publication works on drives
 without hard links (FAT32/exFAT). Batch extraction allocates distinct names and
 saves a JSON report with the actual path and outcome for each input. Failed or

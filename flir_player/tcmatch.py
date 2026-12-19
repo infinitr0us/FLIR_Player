@@ -2324,7 +2324,7 @@ def run(recording: str | Path, tc_file: str | Path, options: MatchOptions, *, ou
         figure: bool = True, workbook: bool = False,
         progress: Progress | None = None, abort: Abort | None = None,
         log: Callable[[str], None] | None = None) -> MatchResult:
-    """Whole analysis; writes result.json, summary.txt, rois.json and overview.png into ``out_dir``.
+    """Whole analysis; writes result.json, summary.txt, <recording>.rois.json and overview.png into ``out_dir``.
 
     ``workbook`` also writes ``<recording>_vs_TC.xlsx`` there (see ``write_workbook``).
     """
@@ -2437,7 +2437,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                                      description="Find TC pixels in an IR recording and fit the emissivity.")
     parser.add_argument("recording")
     parser.add_argument("tc_file")
-    parser.add_argument("--out", help="folder for result.json, summary.txt, rois.json, overview.png")
+    parser.add_argument("--out", help="results folder (default: <recording>_tcmatch, the player's; "
+                                      "existing results there are replaced)")
     parser.add_argument("--cache", help="folder that keeps the sampled statistics between runs")
     parser.add_argument("--sheet", help="workbook sheet with the TC data (default: one named like TC data)")
     parser.add_argument("--time-column", help="header of the TC file's time column (default: found)")
