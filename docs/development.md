@@ -141,6 +141,25 @@ that do not read the file.
 - Qt tests run offscreen (`QT_QPA_PLATFORM=offscreen`), which hides palette
   differences; check unstyled widgets on the native platform as well.
 
+Where the tests of each feature are (files named after a version hold the
+feature that release added; the review files hold cross-feature regressions):
+
+| Feature | Test files |
+| --- | --- |
+| Recordings, SDK, timing | `test_source.py`, `test_fff.py`, `test_sdk_upgrade.py`, `test_a700_recordings.py`, `test_extract.py` |
+| Display, processing, ROIs | `test_display.py`, `test_render.py`, `test_processing.py`, `test_corrections.py`, `test_rois.py`, `test_stats.py`, `test_overlays.py`, `test_plots.py`, `test_zoom.py`, `test_transport.py` |
+| Window and dialogs | `test_ui.py`, `test_ui_polish.py`, `test_v072.py` (quarter turns) |
+| Image and movie export | `test_export.py` |
+| Excel workbook | `test_excel_workbook.py`, `test_excel_export.py`, `test_excel_review_fixes.py`, `test_radiometry.py`, `test_v091_validation.py` |
+| Emissivity from TCs | `test_tcmatch.py`, `test_tc_dialog.py`, `test_v071.py` (reopening a fit), `test_v073.py` (time match by the clocks), `test_v080_tc_clocks.py` (TC Compare without a fit) |
+| Cell zones, Emissivity Match | `test_zones.py`, `test_zone_dialog.py`, `test_v074.py` (slanted), `test_v080_zones.py` (four-sided), `test_emissivity_match.py` |
+| Superframing | `test_v090_a8303.py`, `test_v0_10_presets.py` |
+| Performance | `test_perf_parity.py` |
+| Live Excel (opt-in) | `test_*_live.py` |
+| Review regressions | `test_review_regressions.py`, `test_review_2026_09_22.py`, `test_review_2026_10_01.py`, `test_wide_review.py`, `test_review_2026_11_10.py` |
+
+Put a new test in its feature's file.
+
 ## Building the executable
 
 A single-file 64-bit Windows GUI executable needs no Python, Conda or PySide6
