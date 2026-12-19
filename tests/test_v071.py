@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Yuchuan Li <Yuchuan.Li@outlook.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 """0.7.1: reopening a TC fit from its results folder, the export's time 0 from the fit, zone status from
-the mean signal, and the export button and measurement hint (from writing the engineers' guide)."""
+the mean signal, and the export button and measurement hint (from writing a user guide)."""
 
 from __future__ import annotations
 

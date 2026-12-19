@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Find thermocouple pixels in an IR recording and fit the surface emissivity (Qt-free).
 
-The method of the 0922 battery test, made reusable:
+The method of a one-off battery fire-test analysis, made reusable:
 
 1. ``sample_recording`` reads every frame once (on a superframing recording,
    the frames of one preset) and keeps, per time bin and pixel of a region,
@@ -35,7 +35,7 @@ TC file's own time column. ``lag_s`` is the recording time of logger time 0.
 
 The TC shapes alone may not fix the offset: where a fire spreads cell by cell,
 every cell's curve resembles the next one's some minutes later, so one TC
-correlates almost equally well at many offsets (the 1006 A700: 0.95 from
+correlates almost equally well at many offsets (on one test 0.95 from
 -300 to 3,000 s). When the TC file gives the logger's clock (a lab workbook)
 and the recording has one, ``clock_estimate`` puts logger time 0 in the
 recording by the clocks, and ``MatchOptions.clock_window_s`` keeps the search
@@ -92,7 +92,7 @@ MIN_TC_RANGE_K = 10.0  # nor one whose readings span less than this (5th to 95th
 REFINE_BINS = 10  # the binned offset is refined at full resolution within this many bins
 AMBIGUOUS_SCORE = 0.01  # a shared offset this close to the best one (a minute or more away) is a warning
 MAX_CANDIDATES = 200  # nearby pixels (best-correlated first) whose emissivity spread is reported
-# Camera and logger clocks agreed within 40 s on the engineers' tests (0922, 0903, 1006), once whole hours
+# Camera and logger clocks agreed within 80 s on the fire tests seen so far, once whole hours
 # are set aside: cameras keep UTC or a time zone without daylight saving, the logger PC local time.
 CLOCK_WINDOW_S = 120.0  # "near the clocks": the offset is searched this close to their estimate
 CLOCK_TOLERANCE_S = 120.0  # a match (or a given offset) further than this from the clocks is a warning
@@ -684,15 +684,15 @@ def flame_free(times: np.ndarray, values: np.ndarray, grid: np.ndarray, jump_k: 
     """Per ``grid`` time: False from ``window_s`` before a TC jump until ``hold_s`` after it (TC data only).
 
     A flame or hot gas jet on the junction makes a taped TC jump faster than
-    the surface under it can heat (0903: +500 K in seconds), and the TC then
+    the surface under it can heat (+500 K within seconds), and the TC then
     reads neither the gas nor the surface while both cool; such stretches are
     not fitted. A jump is a reading more than ``jump_k`` above any earlier
     reading within ``window_s`` on the logger's own rows (``times``; missing
     readings are skipped, so a spike that rises and falls inside the window,
     or one whose peak was dropped, counts). A logger slower than the window
     cannot show a jump, so none is found then.
-    Runaway heating of the cell itself is slower (0922: a few K/s), so it stays.
-    A hit whose effect outlasts ``hold_s`` (0903's 700-980 °C jets decay over
+    Runaway heating of the cell itself is slower (a few K/s), so it stays.
+    A hit whose effect outlasts ``hold_s`` (jets of 700-980 °C have decayed over
     about 100 s) leaves its tail in the fit; the median over a TC's events
     keeps such an event from setting the TC's value.
     """
@@ -1219,7 +1219,7 @@ def no_emissivity_fits(apparent_c, tc_c, reflected_c: float, margin_k: float) ->
 
     The camera sees ε·S(TC) + (1 − ε)·S(T_refl), which lies between the two signals, so the
     temperature at ε = 1 must lie between the TC and the reflected temperature (± ``margin_k``).
-    For a TC hotter than its surroundings this is "IR above the TC", the engineers' rule.
+    For a TC hotter than its surroundings this is "IR above the TC", the usual rule of thumb.
     """
     apparent_c = np.asarray(apparent_c, dtype=np.float64)
     tc_c = np.asarray(tc_c, dtype=np.float64)
@@ -1792,7 +1792,7 @@ def _options_dict(options: MatchOptions) -> dict:
 
 
 def summary_text(result: MatchResult) -> str:
-    """Plain-language summary for the engineers."""
+    """Plain-language summary for the user."""
     step = result.step  # events count time bins; durations are reported in seconds
     window = result.options.get("clock_window_s")
     how = (" (given)" if result.lag_fixed

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """0.7.2: turning the view by quarter turns (the picture and image/movie exports turn; ROIs, zones and
 values stay in the recording's pixels), zone ends named as shown, and box names that reuse the lowest
-free number (from the engineers' feedback of 2026-10-12)."""
+free number (from user feedback)."""
 
 from __future__ import annotations
 
@@ -302,7 +302,7 @@ def test_box_names_reuse_the_lowest_free_number(qapp, window):
     assert window._rois[0].name == "Box 1"
 
 
-# --- TC sheets whose time column stops rising (the engineers' 20261006b.xlsx) ----------------------
+# --- TC sheets whose time column stops rising (a half-edited lab workbook) ----------------------
 
 
 def _lab_rows(shift_row_glitch: bool = True, tail: int = 40) -> list[tuple]:
@@ -341,7 +341,7 @@ def test_a_time_column_rising_over_less_than_half_the_rows_is_still_refused():
 
 
 @pytest.mark.skipif(not (SAMPLES / "1006" / "20261006b.xlsx").exists(), reason="needs local/data/1006/20261006b.xlsx")
-def test_the_engineers_1006b_workbook_reads():
+def test_a_half_edited_lab_workbook_reads():
     from flir_player.tcdata import read_tc_table
 
     table = read_tc_table(SAMPLES / "1006" / "20261006b.xlsx", sheet="TC")

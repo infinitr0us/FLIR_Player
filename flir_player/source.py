@@ -1304,7 +1304,7 @@ class FlirVideoSource:
         """Open with the camera's object parameters, not a saved software override.
 
         A ResearchIR workspace saved in the file can override the object
-        parameters every frame records (the 0922 A700 test: ε 1, 3 m, τ 1
+        parameters every frame records (an A700 fire test: ε 1, 3 m, τ 1
         over the camera's ε 0.95, 1 m), and the SDK applies it on open. The
         player starts from the camera's values instead, as "Reset" and the
         Excel export do. Whatever the SDK applied is returned when it differs,

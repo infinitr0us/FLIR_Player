@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """TC calibration engine: logger tables, the offset/pixel search, events and emissivity fits.
 
-Synthetic scenes use the A700's factory calibration (0922 battery test) and
+Synthetic scenes use an A700's factory calibration (from a battery fire test) and
 known offsets, pixels and emissivities, so the engine must recover them. The
-0922 regression at the end needs the full recording and runs only with
+fire-test regression at the end needs the full recording and runs only with
 ``FLIR_TCMATCH_0922=1``.
 """
 from __future__ import annotations
@@ -50,7 +50,7 @@ def counts_for(temp_c, eps, params=PARAMS):
 # --- logger tables ---------------------------------------------------------------------------
 
 
-def test_parse_rows_finds_the_0922_layout() -> None:
+def test_parse_rows_finds_a_battery_test_layout() -> None:
     rows = [("ELAPSED TIME", "BatteryCell#3", "BatteryCell#6", "BatteryCell#9"),
             ("[sec]", "T1", "T2", "T3"),
             (2, None, None, None),
@@ -430,7 +430,7 @@ def test_preset_frames_of_a_superframing_recording(tmp_path) -> None:
     np.testing.assert_array_equal(layout.frames[1], np.arange(0, 200, 2))
     np.testing.assert_array_equal(layout.frames[2], np.arange(1, 200, 2))
     assert layout.ranges == {1: (523.15, 873.15), 2: (773.15, 1473.15)}
-    # a dropped frame breaks the cycle (0903 A8303: 14 breaks in 16,481 frames); the clock times the frames,
+    # a dropped frame breaks the cycle (an A8303 test: 14 breaks in 16,481 frames); the clock times the frames,
     # which frame number / rate does not after the drop
     kept = [i for i in range(201) if i != 101]
     gappy = _FakeImager(np.arange(200, dtype=np.float32).reshape(200, 1, 1), presets=[1 + (i % 2) for i in kept],
@@ -481,16 +481,16 @@ def test_sample_recording_on_the_a700_clip() -> None:
     np.testing.assert_allclose(samples.mean[2], direct, rtol=1e-6)
 
 
-# --- 0922 regression (opt-in: reads a 65 GB recording) ------------------------------------------
+# --- fire-test regression (opt-in: reads a 65 GB recording) ------------------------------------------
 
 
-TC_0922 = SAMPLES / "0922" / "0922_TC_Temperature.xlsx"  # the 0922 TC table (private, local only)
+TC_0922 = SAMPLES / "0922" / "0922_TC_Temperature.xlsx"  # the fire test's TC table (private, local only)
 
 
 @pytest.mark.skipif(os.environ.get("FLIR_TCMATCH_0922") != "1"
                     or not (SAMPLES / "0922" / "0922_A700.seq").exists() or not TC_0922.exists(),
                     reason="set FLIR_TCMATCH_0922=1 with local/data/0922/0922_A700.seq and the TC table present")
-def test_0922_a700_reproduces_the_one_off_analysis(tmp_path) -> None:
+def test_a700_fire_test_reproduces_the_one_off_analysis(tmp_path) -> None:
     options = MatchOptions(roi=(250, 380, 560, 480), scope=(0, 2087), valid={"T2": ((0, 1150),)})
     result = tcmatch.run(SAMPLES / "0922" / "0922_A700.seq", TC_0922,
                          options, out_dir=tmp_path, cache_dir=SAMPLES / "0922" / "cache" / "tcmatch")
@@ -880,7 +880,7 @@ def test_f4_status_text_and_text_readings_do_not_cut_the_table() -> None:
                         + [("Max", 22.0, 30.0), ("Mean", 21.0, 30.0)])
     assert summed.names == ("A", "B") and summed.times.tolist() == [0.0, 1.0, 2.0, 3.0, 4.0]
     assert any("after the data" in note for note in summed.notes)
-    # the 0922 layout (a note and its value above the data) still parses
+    # that layout (a note and its value above the data) still parses
     table = read_tc_table(TC_0922) if TC_0922.exists() else None
     if table is not None:
         assert table.names[1] == "T2 (BatteryCell#6)" and table.times[0] == 0.0 and table.times.size == 2248
@@ -897,10 +897,10 @@ def test_f5_the_bounded_fit_is_the_same_in_blocks(monkeypatch) -> None:
     assert whole.eps == pytest.approx(0.77, abs=0.01)
 
 
-# --- 0903 dataset (2026-10-07): lab-workbook layouts, flames on the TCs, values per TC -------------
+# --- a second fire test: lab-workbook layouts, flames on the TCs, values per TC -------------
 
 
-def test_g1_the_0903_tc_sheet_layout() -> None:
+def test_g1_a_flexlogger_tc_sheet_layout() -> None:
     """FlexLogger export: minutes beside seconds, a "Free_0" header row over every channel."""
     rows = [("Time", "ELAPSED TIME", "Free_0", "Free_0", "Free_0"),
             ("From Ignition", "[sec]", "S1", "T1", "TC Tree (1.5 m)"),
@@ -938,7 +938,7 @@ def test_g2_a_sheet_named_tc_wins_over_a_bigger_one(tmp_path) -> None:
 
 def test_g3_a_flame_on_the_tc_is_not_fitted_but_runaway_heating_is() -> None:
     t = np.arange(400.0)
-    surface = 100.0 + np.clip(t - 50, 0, 100) * 4.0  # the cell heats at 4 K/s (runaway onset, as 0922)
+    surface = 100.0 + np.clip(t - 50, 0, 100) * 4.0  # the cell heats at 4 K/s (runaway onset)
     tc = surface + np.where(t >= 250, 400.0 * np.exp(-(t - 250) / 5.0), 0.0)  # a jet on the TC at 250 s
     calm = tcmatch.flame_free(t, tc, t, 30.0, 5.0, 30.0)
     assert calm[:245].all() and not calm[245:285].any() and calm[285:].all()  # 5 s before to 30 s after the jumps
@@ -967,7 +967,7 @@ def _two_spot_scene(eps_a: float, eps_b: float):
 
 
 def test_g4_tcs_on_different_surfaces_keep_their_own_values() -> None:
-    samples, table, options = _two_spot_scene(0.9, 0.55)  # 0903: S2 about 0.9, S3 about 0.55
+    samples, table, options = _two_spot_scene(0.9, 0.55)  # two surfaces near 0.9 and 0.55
     result, _l, _s = tcmatch.analyse(samples, table, options)
     s2, s3 = result.channels
     assert s2.eps[1] == pytest.approx(0.9, abs=0.002) and s3.eps[1] == pytest.approx(0.55, abs=0.002)
@@ -1005,7 +1005,7 @@ def test_g6_the_figure_draws_a_tc_whose_events_all_lack_a_fit(tmp_path) -> None:
     assert (tmp_path / "overview.png").stat().st_size > 0
 
 
-# --- Codex review of the 0903 changes (run 20261007-161831-review-tcmatch-0903) ------------------------
+# --- Codex review of the lab-workbook changes (2026-10-07) ------------------------
 
 
 def test_h1_a_short_spike_or_a_dropped_peak_still_counts_as_a_jump() -> None:

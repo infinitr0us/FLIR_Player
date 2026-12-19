@@ -8,7 +8,7 @@ is found rather than assumed: the longest run of rows whose time cell holds a
 number or a date and that carry at least one other number. Rows above it are
 headers (their text names the channels; unit-only cells such as ``[sec]`` are
 skipped); anything else outside the block is reported as ignored, so a note
-such as 0922's ``shft time`` is not silently lost.
+such as a ``shft time`` cell is not silently lost.
 
 Failure flags use the thermocouple data alone, never the IR, so choosing data
 by them cannot bias an emissivity fit. A TC is taken to have failed from the
@@ -186,7 +186,7 @@ def suggest_sheet(names: Sequence[str]) -> str | None:
     return hinted[0] if len(hinted) == 1 else None
 
 
-# A lab workbook (the engineers' template) keeps the raw log as a sheet "LogFile_<start>" whose "Date/Time"
+# A lab workbook (one common template) keeps the raw log as a sheet "LogFile_<start>" whose "Date/Time"
 # cell says when logging started, next to a "Log" sheet of elapsed times, and computes the TC times as
 # "=Log!E362-Log!E$360": logger time 0 is the elapsed time of the row subtracted.
 _LOGFILE_SHEET = re.compile(r"^\s*logfile", re.IGNORECASE)
@@ -411,7 +411,7 @@ def parse_rows(rows: Sequence[Sequence[Any]], *, time_column: int | str | None =
     def filled_cells(row: tuple) -> int:
         return sum(v is not None and not (isinstance(v, str) and not v.strip()) for v in row)
 
-    # a lone value at an edge (a note such as 0922's "2" above the data) is not a data row
+    # a lone value at an edge (a note such as a "2" above the data) is not a data row
     while first < last and filled_cells(rows[first]) <= 1:
         first += 1
     while last > first and filled_cells(rows[last]) <= 1:
@@ -779,7 +779,7 @@ def failure_flags(table: TcTable, channel: int, *, baseline_s: float = 60.0, bel
     """Flag readings a working TC on a heated surface cannot produce.
 
     * below its own starting level by more than ``below_k`` (a heated cell does
-      not cool far below ambient; 0922's TC1 dropped to -3300 °C);
+      not cool far below ambient; a broken TC has read -3300 °C);
     * outside ``low_c``..``high_c``;
     * isolated spikes: one reading more than ``spike_k`` away from both
       neighbours and from the local median.

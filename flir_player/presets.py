@@ -5,8 +5,9 @@
 An A8303sc cycles through presets (temperature ranges), one frame each, 17 ms apart, then waits for the next
 cycle. Presets joined measure each pixel (in the player) or each area (in the workbook) with the lowest preset
 whose range holds it, so one curve runs from 250 to 1,200 °C. A preset joins only if it agrees with the presets
-below it: on the 1006 test a, preset 3 read every cold frame as 1,205 °C, about 540 K hotter than preset 2 where
-both measure, because of a count offset FLIR's calibration does not remove (local/notes/2026-10-23-a8303-flames).
+below it: on one fire test, preset 3 read every cold frame as about 1,200 °C, hundreds of kelvin hotter than
+preset 2 where both measure, because of a count offset FLIR's calibration does not remove
+(local/notes/2026-10-23-a8303-flames).
 
 A joined choice is a tuple of presets, lowest range first, wherever one preset is an int.
 
@@ -35,7 +36,7 @@ LEAVE_OUT_SHARE = 0.5  # share of contradicting pixels above which a preset is l
 MIN_PIXELS = 1000  # fewer informative pixels: the pair is not judged (the preset joins; it adds nothing wrong)
 MARGIN_K = 100.0  # flames change by tens of kelvin within the 17 ms between the presets of a cycle
 # where both presets read inside their ranges, their median difference: 18 to 112 K between healthy presets on the
-# fire tests (flicker and the ranges' asymmetry), +649 K for 1006a's preset 3
+# fire tests (flicker and the ranges' asymmetry), +649 K for a preset with a count offset
 DIFFERENCE_K = 300.0
 _EDGES = np.arange(-3000.0, 3005.0, 5.0)  # bins of those differences (K)
 CYCLES = 24  # cycles read by the check: the hottest half by the lowest preset's counts, the rest spread out

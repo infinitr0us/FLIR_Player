@@ -3,7 +3,7 @@
 """0.10.0: presets joined into one range, a preset that disagrees left out, and camera-shutter frames.
 
 The fake camera follows the A8303 fire tests (local/notes/2026-10-23-a8303-flames): the presets of a cycle are
-17 ms apart and a cycle starts every second; counts → radiance by a quadratic per preset; preset 3 of the 1006 test a
+17 ms apart and a cycle starts every second; counts → radiance by a quadratic per preset; preset 3 of one test
 carried a count offset (its cold frames read 1,205 °C); the shutter covered the sensor for a while (FlagInFOV = T).
 """
 
@@ -29,7 +29,7 @@ from flir_player.radiometry import (AtmosphereConstants, Calibration, Measuremen
 ATMOSPHERE = AtmosphereConstants(X=0.0932162, alpha1=0.2014372, alpha2=0.00506231, beta1=0.00801709,
                                  beta2=0.00281940)
 FILE_PARAMS = MeasurementParameters(emissivity=0.95, transmission=None, distance_m=3.3, humidity=0.3)
-# per preset: calibrated range (K), radiance curve and counts → radiance quadratic (as the 1006a A8303)
+# per preset: calibrated range (K), radiance curve and counts → radiance quadratic (as on an A8303 fire test)
 PRESETS = {1: ((523.15, 873.15), PlanckConstants(19.104868, 3632.4014, 1.0, 0.0), (2.252e-10, 2.1435e-05, -0.04248)),
            2: ((773.15, 1473.15), PlanckConstants(22.873647, 3788.5186, 1.0, 0.0), (6.42e-11, 1.5056e-04, -0.24085)),
            3: ((1123.15, 2273.15), PlanckConstants(24.411681, 3873.2168, 1.0, 0.0), (5.54e-09, 3.568e-04, -0.48656))}
@@ -65,7 +65,7 @@ class _Superframing:
         # each pixel's scene temperature (K) per cycle: 500 K to 1,100 K across the image, slowly varying
         self.scene = scene or (lambda k: np.linspace(500.0, 1100.0, size * size).reshape(size, size)
                                + 20.0 * np.sin(k / 5.0))
-        self.pedestal = pedestal or {}  # preset → counts added (the 1006a preset 3)
+        self.pedestal = pedestal or {}  # preset → counts added (as that test's preset 3)
         self.shutter = set(shutter)  # cycles whose frames the shutter covered
         self.covered = set(covered)  # single frames the shutter covered (its edge falling inside a cycle)
         self.clamp_above = clamp_above  # K above a preset's range where the SDK clamps high (status 4)
@@ -125,7 +125,7 @@ class _Superframing:
 
 @pytest.fixture
 def ats(tmp_path) -> Path:
-    path = tmp_path / "1006_A8303sc.ats"
+    path = tmp_path / "fire_A8303sc.ats"
     path.write_bytes(b"synthetic, no FFF record")
     return path
 
@@ -173,7 +173,7 @@ def test_presets_that_agree_are_joined() -> None:
 
 
 def test_an_offset_preset_is_left_out() -> None:
-    """The 1006 test a: preset 3's counts 4,151 too high read every cold pixel as about 1,200 °C."""
+    """One fire test: preset 3's counts 4,151 too high read every cold pixel as about 1,200 °C."""
     pytest.importorskip("fnv")
     im = _Superframing(presets=(1, 2, 3), size=40, pedestal={3: 4151.0})
     ranges = {p: r for p, (r, _c, _q) in PRESETS.items()}

@@ -27,7 +27,7 @@ def test_excel_blanks_and_greys_a_mean_signal_areas_statistics_by_their_own_coun
     pytest.importorskip("fnv")
     from test_v0_10_presets import _Superframing
 
-    ats = tmp_path / "1006_A8303sc.ats"
+    ats = tmp_path / "fire_A8303sc.ats"
     ats.write_bytes(b"synthetic, no FFF record")
     out = tmp_path / "mean.xlsx"
     box = RoiShape(1, "rect", ((0.0, 0.0), (8.0, 4.0)), "Box")  # 500 to 795 K at the 523-873 K preset

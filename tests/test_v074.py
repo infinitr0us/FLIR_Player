@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Yuchuan Li <Yuchuan.Li@outlook.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""0.7.4: cell zones that follow a module running at a slant in the picture (the 1006 test-a T650 looks along
+"""0.7.4: cell zones that follow a module running at a slant in the picture (a T650 on one fire test looks along
 the module from above: its top face rises ~38 px from the far end to the heater end over 272 columns and is
 only ~17 px tall, so equal zones from one upright box miss the cell tops at both ends)."""
 from __future__ import annotations
@@ -19,7 +19,7 @@ from flir_player.zones import ZoneSpec, pair_tcs, split_box
 
 W, H = 640, 480
 SAMPLES = Path(__file__).resolve().parents[1] / "local" / "data"
-# 1006a T650 (FLIR2267.csq): module columns 160-431, top-face rows 388-404 at the far end, 358-374 at the heater end
+# that T650 view: module columns 160-431, top-face rows 388-404 at the far end, 358-374 at the heater end
 BOX = ((160.0, 388.0), (432.0, 405.0))
 FAR = (358.0, 375.0)
 

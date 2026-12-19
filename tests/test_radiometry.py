@@ -79,7 +79,7 @@ def test_clamp_follows_the_clip_range() -> None:
 
 
 def test_automatic_transmission_matches_the_sdk_including_the_water_cap() -> None:
-    # File SDK 5.0.1 values measured on FLIR2229.csq (sdk_math_probe5)
+    # File SDK 5.0.1 values measured on a T650 CSQ recording (sdk_math_probe5)
     atm = T650.atmosphere
     assert atm.transmission(10.0, 0.5, 298.15) == pytest.approx(0.9780569672584534, abs=2e-7)
     assert atm.transmission(100.0, 0.5, 278.15) == pytest.approx(0.95863563068729, abs=2e-7)

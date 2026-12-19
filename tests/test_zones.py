@@ -23,7 +23,7 @@ def _columns(shape):
 
 
 def test_eighteen_zones_from_the_right_end_partition_the_box_with_one_pixel_gaps() -> None:
-    # the 0903 T650 module: columns 245-404, top slice rows 251-258
+    # a T650 view of a module: columns 245-404, top slice rows 251-258
     zones = split_box(ZoneSpec(box=((245, 251), (405, 259)), count=18, start="right", gap=1), W, H)
     shapes = _shapes(zones)
     assert [s.name for s in shapes] == [f"Cell {k}" for k in range(1, 19)]
@@ -39,7 +39,7 @@ def test_eighteen_zones_from_the_right_end_partition_the_box_with_one_pixel_gaps
         assert right_zone[0] - left_zone[-1] == 2
     used = sum(len(c) for c in columns)
     assert used == 160 - 17
-    # the 0903 TC pixels land in cells 3, 6 and 9
+    # its TC pixels land in cells 3, 6 and 9
     pairing = pair_tcs({"T1": (256, 380), "S2": (255, 353), "S3": (256, 332)}, shapes, H, W)
     assert pairing.pairs == {"T1": "Cell 3", "S2": "Cell 6", "S3": "Cell 9"}
 

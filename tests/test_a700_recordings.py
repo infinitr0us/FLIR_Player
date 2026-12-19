@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Yuchuan Li <Yuchuan.Li@outlook.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""A700 recordings written by ResearchIR (0922 battery test, v0.5.3).
+"""A700 recordings written by ResearchIR (a battery fire test, v0.5.3).
 
-Two problems of the 0922 A700 SEQ:
+Two problems of that A700 SEQ:
 * its timestamps run 1.6 % slow (30 Hz frames stamped 32.8 ms apart), so the
   clock implies 30.48 fps against a TC logger and a second camera;
 * a ResearchIR workspace saved in the file overrides the camera's object
@@ -34,7 +34,7 @@ CAMERA = {"emissivity": 0.95, "reflected_temp": 293.15, "atmosphere_temp": 293.1
 
 
 def test_slow_a700_clock_snaps_to_the_camera_rate() -> None:
-    rate = frame_rate(105_965, 3476.414, 0.0, 30.5, "FLIR A700")  # the whole 0922 A700 recording
+    rate = frame_rate(105_965, 3476.414, 0.0, 30.5, "FLIR A700")  # a whole A700 fire-test recording
     assert rate.corrected and rate.fps == 30.0
     assert rate.clock_fps == pytest.approx(30.4808, abs=1e-3)
     assert rate.clock_error == pytest.approx(0.016, abs=5e-4)

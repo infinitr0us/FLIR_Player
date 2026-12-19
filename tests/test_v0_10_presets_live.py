@@ -52,7 +52,7 @@ def excel():
 
 
 def _joined_book(tmp_path, options_kw):
-    ats = tmp_path / "1006_A8303sc.ats"
+    ats = tmp_path / "fire_A8303sc.ats"
     ats.write_bytes(b"synthetic, no FFF record")
     im = _Superframing(shutter=range(40, 44))
     scene = [im.scene(k) for k in range(60)]

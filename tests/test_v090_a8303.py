@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """0.9.0: A8303sc recordings (superframing ATS) with temperatures.
 
-A fake handle follows what the 1006a A8303 file showed (local/notes/2026-10-18-a8303-answers): counts →
+A fake handle follows what an A8303 fire-test file showed (local/notes/2026-10-18-a8303-answers): counts →
 radiance by a quadratic; the SDK's radiance unit has the window and atmosphere taken out; temperatures follow
 R / (exp(B/T) − 1) of the radiance, with the object parameters applied in radiance space and the camera's own
 transmission constants; frames cycle through presets.
@@ -118,7 +118,7 @@ class _A8303Like:
 
 @pytest.fixture
 def ats(tmp_path) -> Path:
-    path = tmp_path / "1006_A8303sc.ats"
+    path = tmp_path / "fire_A8303sc.ats"
     path.write_bytes(b"synthetic, no FFF record")
     return path
 

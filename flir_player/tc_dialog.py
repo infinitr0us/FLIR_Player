@@ -71,7 +71,7 @@ LARGE_STATISTICS = 4e9  # bytes of frame statistics worth a hint to draw a small
 # recording's own rate, which can differ slightly from the nominal one shown here).
 MEMORY_MARGIN = 1.25
 # Channels that measure air or gas have no surface pixel: unticked at first (the user decides). So are the
-# lab workbooks' "Cell Temp" and "TRIM temp", which the engineers compare like the TC tree: not at all.
+# lab workbooks' "Cell Temp" and "TRIM temp", which are treated like the TC tree: not compared with a surface.
 _AIR_HINT = re.compile(r"(?<![a-z])(tree|air|gas|duct|ambient|room|plume|flame|exhaust|trim|cell\s+temp)(?![a-z])",
                        re.IGNORECASE)
 _LAST_DIR_KEY = "tcmatch/last_dir"

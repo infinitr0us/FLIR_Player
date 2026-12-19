@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """0.7.3: the time match near the camera and logger clocks (a lab workbook's LogFile sheet and the Log row of
 logger time 0, against the recording's first frame), and the lab workbooks' "Cell Temp" and "TRIM temp"
-unticked like the TC tree (the engineers' reply of 2026-10-13: their 1006 A700 fit matched 33 minutes off)."""
+unticked like the TC tree (on a cell-by-cell fire, a fit by TC shapes alone matched 33 minutes off)."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ START = datetime(2026, 10, 6, 10, 46, 36, 701000)
 def _lab_workbook(path: Path, *, shift: int = 360, rows: int = 900, half_edited: bool = False,
                   formulas: bool = True, logfile: bool = True, date_cell: bool = True, stale_from: int | None = None,
                   refs=None, column: str = "E", elapsed_from: float = 0.0) -> Path:
-    """A workbook laid out like the engineers' (LogFile, Log and TC sheets; TC times as formulas with their
+    """A workbook laid out like a lab template (LogFile, Log and TC sheets; TC times as formulas with their
     values cached, as Excel saves them). ``half_edited``: rows 5-6 subtract the Log row 217, the rest 360;
     ``refs(i)`` gives (Log row, Log row of time 0) of data row i instead; ``stale_from``: cached times 5 s off
     their formulas from that data row on; ``column``: the Log column subtracted (E elapsed seconds counting
@@ -144,7 +144,7 @@ def test_no_clock_unless_the_workbook_says_it(tmp_path) -> None:
     ("0922/20260922.xlsx", "TC", datetime(2026, 9, 22, 11, 13, 29, 645000)),
     ("0903/20260903.xlsx", "TC", datetime(2026, 9, 3, 10, 57, 38, 343000)),
 ])
-def test_the_engineers_workbooks_give_their_clocks(name, sheet, zero) -> None:
+def test_lab_workbooks_give_their_clocks(name, sheet, zero) -> None:
     path = DATA / name
     if not path.is_file():
         pytest.skip(f"{name} not in local/data")
@@ -156,11 +156,11 @@ def test_the_engineers_workbooks_give_their_clocks(name, sheet, zero) -> None:
 
 def test_clock_estimate_sets_whole_hours_aside() -> None:
     log = np.arange(0.0, 2143.0)
-    # 1006 A700: logger local, camera UTC (4 h apart); the clocks give 400 s, not 4,000 s
+    # an A700: logger local, camera UTC (4 h apart); the clocks give 400 s, not 4,000 s
     a700 = clock_estimate(datetime(2026, 10, 6, 10, 52, 34, 701000), datetime(2026, 10, 6, 14, 45, 54, 602000),
                           log, 6581.0)
     assert a700.lag_s == pytest.approx(400.099) and a700.hours == 4 and "4 h" in a700.note
-    # 0922 T650: a zone without daylight saving (5 h); the hour before puts too little of the log inside
+    # a T650: a zone without daylight saving (5 h); the hour before puts too little of the log inside
     t650 = clock_estimate(datetime(2026, 9, 22, 11, 13, 29, 645000), datetime(2026, 9, 22, 16, 2, 34, 9000),
                           np.arange(0.0, 3300.0), 3485.0)
     assert t650.lag_s == pytest.approx(655.636) and t650.hours == 5

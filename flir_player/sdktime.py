@@ -157,14 +157,14 @@ def preset_frame_rate(im: Any) -> float:
 CAMERA_RATES = (60.0, 50.0, 30.0, 25.0, 20.0, 15.0, 10.0, 9.0, 7.5, 6.0, 5.0, 3.75, 3.0,
                 2.5, 2.0, 1.0)
 # Stored frames exceeding the clock span by this fraction: the stamps run slow.
-# 0.5 % stays clear of clock corrections (FLIR2229: 1 s jumps, 0.01 % overall).
+# 0.5 % stays clear of clock corrections (a T650 recording: 1 s jumps, 0.01 % overall).
 SLOW_CLOCK = (0.005, 0.03)
 # The typical frame interval must give the same rate to this fraction: slow
 # stamps lengthen every interval, while dropped frames leave most intervals at
 # the camera's own (higher) rate and only a few long ones.
 EVEN_INTERVALS = 0.05
 # Cameras whose recordings are known to carry slow timestamps: ResearchIR's
-# A700 SEQ files (0922 battery test, checked against a TC logger and a
+# A700 SEQ files (a battery fire test, checked against a TC logger and a
 # T650sc). An A700 records at 30 Hz at most, so no finer frame grid can mimic
 # its slow clock. Other cameras that fit the pattern only get a note: from a
 # few sampled stamps, a slow clock cannot be told from some irregular drops.

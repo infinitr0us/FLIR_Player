@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Yuchuan Li <Yuchuan.Li@outlook.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""0.8.0: four-sided cell zones. The engineers asked (16 October 2026) for zones that follow "the twist in the 3D
-view" and the cells' different distances to the camera. On the 1006a T650 (FLIR2267.csq) the cells burn one after
+"""0.8.0: four-sided cell zones. Users asked for zones that follow "the twist in the 3D
+view" and the cells' different distances to the camera. On one T650 recording the cells burn one after
 another, and a map of when each pixel heats up shows their dividers leaning ~0.2 columns per row (~3 px across the
 17 px top face), with cell widths equal from end to end. Zones are now quads: the band's edges run straight along
 a slanted module, dividers lean by a set number of pixels, widths follow the camera's distance to each end
@@ -27,7 +27,7 @@ from flir_player.zones import (ZONE_KIND, ZoneSpec, corner_divider, divider_posi
 
 W, H = 640, 480
 SAMPLES = Path(__file__).resolve().parents[1] / "local" / "data"
-# 1006a T650: columns 160-431, top face rows 395-411 at the far end (left), 359-375 at the heater end (right)
+# that T650 view: columns 160-431, top face rows 395-411 at the far end (left), 359-375 at the heater end (right)
 BOX = ((160.0, 395.0), (432.0, 412.0))
 FAR = (359.0, 376.0)
 
@@ -326,7 +326,7 @@ def test_r1_a_lean_much_steeper_than_the_band_is_refused_rather_than_overlapping
     spec = ZoneSpec(box=((30, 30), (77, 34)), count=3, start="left", gap=1, far=(18, 23), lean=25)
     with pytest.raises(ValueError, match="would share pixels"):
         split_box(spec, 120, 100)
-    # the 1006a geometry with any sensible lean keeps every pixel in one zone
+    # that geometry with any sensible lean keeps every pixel in one zone
     for lean in range(-8, 9):
         zones = _shapes(split_box(ZoneSpec(box=BOX, far=FAR, lean=lean), W, H))
         pixels = [p for z in zones for p in zip(*[a.tolist() for a in roi_coordinates(z, H, W)])]
