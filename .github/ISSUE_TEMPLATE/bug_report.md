@@ -19,7 +19,9 @@ What you expected to happen instead.
 
 **Screenshots / logs**
 If applicable, add screenshots or the console traceback. Please do **not**
-attach proprietary FLIR recordings or SDK binaries.
+attach proprietary FLIR recordings or SDK binaries, and check screenshots and
+logs for anything that is not yours to share (file paths, test names,
+measured values).
 
 **Environment**
 - OS and version: [e.g. Windows 11 23H2]

@@ -21,6 +21,8 @@ are described in [docs/development.md](docs/development.md).
 - FLIR File SDK wheels or native binaries (`*.whl`, `fnv/`, DLLs)
 - Thermal recordings (`*.ats`, `*.seq`, `*.csq`, `*.sfmov`, `*.fff`, `*.ptw`)
 - The FLIR ResearchIR manual or any other FLIR-copyrighted document
+- Data from someone's test: logger exports, workbooks, ROI sets (`*.rois.json`)
+  and TC fit results (`*_tcmatch/`), unless made up for a test
 - Build output (`build/`, `release/`, `*.exe`)
 
 ## Development setup

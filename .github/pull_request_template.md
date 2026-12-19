@@ -20,6 +20,6 @@
 
 ## Checklist
 
-- [ ] No proprietary FLIR SDK binaries, recordings, or documents are included
-- [ ] Code follows the existing style (type hints, small modules)
+- [ ] No proprietary FLIR SDK binaries, recordings, documents or test data are included
+- [ ] Code follows the existing style (type hints, Qt-free engine modules where possible)
 - [ ] Documentation / README updated if behavior changed

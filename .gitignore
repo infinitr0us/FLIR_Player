@@ -6,6 +6,8 @@
 # Never commit the SDK wheels or any FLIR native binaries. They are not ours to
 # redistribute. Users must obtain the SDK from FLIR/Teledyne themselves.
 *.whl
+*.dll
+*.pyd
 fnv/
 FileSDK*/
 
@@ -16,9 +18,21 @@ FileSDK*/
 *.sfmov
 *.fff
 *.ptw
+*.tif
+*.tiff
 
-# --- Third-party copyrighted docs -------------------------------------------
-FLIR_ResearchIR_User_Manual.pdf
+# --- Files the tools write next to recordings, and test data --------------
+# Workbooks, ROI sets, TC fit results and logger exports describe someone's
+# test; add one with `git add -f` only when it is made up for a test.
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.rois.json
+*_tcmatch/
+
+# --- Third-party copyrighted docs and generated guides ---------------------
+*.pdf
 
 # --- Local-only development tree (see local/README.md) -----------------------
 # Holds the SDK wheels, reference docs, sample data, and the per-change
