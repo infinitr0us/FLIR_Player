@@ -169,8 +169,8 @@ is not distributed here: build it locally and share it only with users your
 FLIR SDK license permits (check the license and the EAR notice in the
 installed `fnv` package).
 
-`build_exe.bat` builds with the Python environment you have activated (a venv,
-or a Conda environment other than base); otherwise it activates a Conda
+`build_exe.bat` builds with the Python environment activated in the terminal
+it runs from (a venv, or a Conda environment other than base); otherwise it activates a Conda
 environment named `FLIR` when Conda is on the `PATH` (and stops if there is
 none), and else uses the `python` on the `PATH`. Then it:
 
@@ -292,8 +292,8 @@ new reason.
 - **Zones with gaps:** gaps stay centred on cell boundaries and the box ends
   lose `gap // 2`.
 - **Emissivity Match:** a candidate is scored only where it covers the rows the
-  highest candidate does, and "All TCs" only where every included TC has a
-  score (`MATCH_PARTS`); *Rows used* counts the rows scored.
+  highest candidate does, and "All TCs" only where every included ROI and TC
+  pair has a score (`MATCH_PARTS`); *Rows used* counts the rows scored.
 - **Mean-signal areas:** an area measured by its mean signal takes the mean's
   Status; its max, min and percentiles are blank or grey by their own counts.
 - **Joined presets:** a row's constants are picked with exclusive 0/1 weights

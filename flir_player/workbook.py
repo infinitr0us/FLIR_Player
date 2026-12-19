@@ -1418,7 +1418,8 @@ class _Writer:
         ref = self._match_reference(layouts, eps)
         ws.write(0, 0, "Emissivity match: one emissivity for every TC zone", self.f_title)
         ws.write(1, 0, "The emissivity between the limits below at which the IR of the ROIs with a TC agrees best "
-                       "with their TCs. Error = root mean square of IR − TC (K); every TC counts the same. "
+                       "with their TCs. Error = root mean square of IR − TC (K); every ROI and TC pair counts "
+                       "the same. "
                        "Every emissivity is scored on the same rows: one that leaves some of them without a "
                        "temperature is not scored.", self.f_note)
         ws.write(2, 0, "Rows counted: Use = 1 on TC Compare (yellow), IR and TC both present, the ROI's mean "

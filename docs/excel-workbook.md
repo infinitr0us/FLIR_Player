@@ -28,8 +28,8 @@ those counts, so they follow the Settings sheet:
   rows the Emissivity Match counts.
 - **Emissivity Match:** one emissivity for every ROI with a TC. For each
   candidate between two limits (0.90 to 0.98 in steps of 0.01 to start) it
-  gives the root mean square of IR − TC per ROI and over all TCs (every TC
-  counts the same), marks the best value, and charts the error against the
+  gives the root mean square of IR − TC per ROI and over all TCs (every ROI and
+  TC pair counts the same), marks the best value, and charts the error against the
   emissivity. It also shows each TC's own best value (the lowest error between
   0.05 and 1.00), and says so when the best match lies beyond a limit or when
   the TCs want clearly different values (one value cannot fit them all). A step
