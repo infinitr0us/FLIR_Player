@@ -1,11 +1,15 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-call D:\Anaconda\Scripts\activate.bat FLIR
+rem Use the Conda environment named FLIR when Conda is on PATH, else the python on PATH.
+where activate.bat >nul 2>nul
+if errorlevel 1 goto :python_ready
+call activate.bat FLIR
 if errorlevel 1 goto :error
+:python_ready
 
 rem Install/verify Python dependencies (idempotent, quick when satisfied)
-python -m pip install --quiet --disable-pip-version-check -r requirements.txt -r packaging-requirements.txt
+python -m pip install --quiet --disable-pip-version-check -r requirements.txt -r packaging\requirements.txt
 if errorlevel 1 goto :error
 
 python packaging\create_icon.py

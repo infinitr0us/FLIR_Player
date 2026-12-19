@@ -1,0 +1,266 @@
+# Development
+
+How the code is organized, how to test and build it, the conventions the code
+follows, and the design decisions to keep. For contributing in general (what
+never to commit, pull requests), see [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Setup
+
+```powershell
+# 1. Install the FLIR File SDK you obtained from FLIR (see the README), e.g.:
+pip install FileSDK-2026.1.2-cp311-cp311-win_amd64.whl
+
+# 2. Install the project in editable mode with the test extras:
+pip install -e ".[dev]"
+
+# 3. Run the app (or `python -m flir_player`, or the `flir-thermal-player` command):
+python flir_player_app.py
+```
+
+Notes on FileSDK 2026.1:
+
+- Its extension modules cannot find their own native DLLs. The player loads
+  them from `fnv/_lib` when the `flir_player` package is imported, so scripts
+  that use both must import `flir_player` before `fnv` (and, to be safe,
+  before numpy and matplotlib). Set `FLIR_SDK_DEBUG=<log file>` to record what
+  the DLL preload did.
+- Its DLLs need the Visual C++ runtime 14.40 or newer (see
+  [Building the executable](#building-the-executable)).
+- ATS/SFMOV clocks carry no year, and the SDK dates them in 1976. The player
+  takes the year from the file's modification time (a recording that runs
+  over New Year continues into the next year) and says so in the Source panel.
+- `extract()` overwrites its destination at once and returns success even
+  after the abort callback fired, so cancellation is detected by the player
+  (`jobs.extract_recording`).
+- With FileSDK 5.0.1, switching units on recordings that carry a ResearchIR
+  user calibration can crash the process inside the SDK; 2026.1 is clean.
+
+## Code layout
+
+`flir_player_app.py` launches `flir_player/__main__.py`. In `flir_player/`:
+
+| Module | Role |
+| --- | --- |
+| `main_window.py` | `MainWindow`: menus, panels, wiring of the GUI to the decoder |
+| `widgets.py` | Custom widgets: `ThermalCanvas` (image, ROIs, zones), timeline, title bar, `MessageDialog` / `ProgressDialog`, frameless dialogs |
+| `style.py` | Theme, stylesheet and fonts (`apply_app_theme`) |
+| `decoder.py` | `DecoderThread`, the only owner of the SDK object; frame cache, playback, export jobs |
+| `source.py` | `FlirVideoSource`: SDK access, units, metadata, superframing presets |
+| `models.py` | Data classes passed between threads (frames, ROIs, statistics, metadata) |
+| `sdktime.py` | Frame timestamps: ATS year repair, slow camera clocks, frame rate |
+| `render.py`, `orientation.py` | Colorization, palettes, plateau equalization; turns and flips |
+| `processing.py`, `analysis.py` | Filters and file operations; numerical-domain rules for value controls |
+| `geometry.py` | ROI pixel coverage shared by statistics, masks and exports |
+| `plots.py` | Profile, histogram and temporal plot tabs |
+| `export.py`, `compose.py`, `export_dialogs.py`, `extract.py`, `jobs.py` | Image, movie and series exports, ATS extraction, staged output publication |
+| `excel_dialog.py`, `excel_export.py`, `workbook.py` | Excel workbook: dialog, count extraction on the SDK thread, XlsxWriter output |
+| `radiometry.py`, `calibration.py`, `fff.py` | Counts to temperature outside the SDK, calibration fit and verification, FFF header parser |
+| `tcdata.py`, `tcmatch.py`, `tc_dialog.py` | Thermocouple tables, the TC fit engine and CLI, its dialogs |
+| `zones.py`, `zone_dialog.py` | Cell zones and their split dialog |
+| `presets.py` | Superframing presets joined, shutter frames |
+| `settings.py` | Preferences (`FLIR_SETTINGS_FILE` redirects them to an INI file) |
+
+Modules marked Qt-free in their docstring (`excel_export`, `tcdata`,
+`tcmatch`, `zones`, `presets`, `orientation`) must stay importable without a
+GUI.
+
+## Architecture
+
+`DecoderThread` is the sole owner of the FLIR File SDK object. It returns
+detached NumPy frames to the main thread and keeps a byte-budgeted LRU cache
+(64 MiB by default) of recent packets. Interactive frame requests are
+latest-wins: stale queued seek/scrub work is coalesced away before the SDK
+touches it, while state changes (unit, parameters, corrections, filters,
+exports) keep strict FIFO order.
+
+Playback uses an absolute media clock anchored to each recording's frame
+timestamps, so a recording that dropped frames during capture plays back as
+unevenly as it was recorded; that wobble is in the file, not the player.
+Constant-rate mode (`R`) re-anchors the same clock to frame index × the
+recording's average rate instead, which paces frames evenly and preserves the
+total duration; the elapsed-time readout keeps showing recorded time, so it
+steps across the gaps. A recording whose timestamps run slow (see
+`sdktime.frame_rate`) is paced and timed by frame number at the camera rate
+instead. Decoding runs ahead of presentation through a small bounded
+queue, so decode, processing, and rendering overlap the presentation wait
+instead of serializing. If the player falls behind, it drops or skips forward
+to stay on the media clock, which keeps the 0.25×–4× speed multipliers
+wall-clock accurate; while a temporal filter is active every frame is still
+decoded (only presentation drops), so filter state stays correct. Whole-image
+statistics reuse the SDK's built-in image ROI when no processing is active,
+and colorization runs in float32 with reusable scratch buffers and fused
+overlay passes.
+
+Set `FLIR_PERF_DEBUG=1` to print per-second playback counters (presented
+fps, drops, skips, media-clock lateness) to stderr.
+
+## Tests
+
+```powershell
+python -m pytest -q
+```
+
+The suite is data-aware. Tests that need the FLIR File SDK or a sample
+recording are skipped when those are absent, so a bare clone and CI run the
+SDK-independent part. `tests/conftest.py` looks for the samples in the
+git-ignored `local/data/` folder: `1.ats`, `2.seq`, `3.csq` and
+`a700_clip.seq` (a short A700 SEQ clip with a saved ResearchIR workspace).
+Provide your own recordings under those names to run more of the suite.
+
+- **CI** (GitHub Actions, Windows, Python 3.11) installs the newest allowed
+  versions of the dependencies and has no SDK. A test that builds fake SDK
+  handles must start with `pytest.importorskip("fnv")`.
+- **Settings:** the suite redirects preferences to a temporary INI file
+  (`FLIR_SETTINGS_FILE`), so it never writes the registry. Probe scripts that
+  create the main window should set `FLIR_SETTINGS_FILE` themselves.
+- **Live Excel tests** (opt-in, need Microsoft Excel): set
+  `FLIR_EXCEL_LIVE=1` to run the `*_live.py` modules, which open written
+  workbooks in Excel through COM and check that Excel computes what the
+  writer cached.
+- **Performance parity** (`tests/test_perf_parity.py`): SDK-vs-NumPy
+  whole-image statistics across units and edge cases, float32 colorization
+  tolerance parity against the float64 reference, request coalescing, prefetch
+  and end-of-range presentation (including loop wraps), cache byte accounting
+  and payload completeness, bounded temporal history and envelope
+  downsampling, and filter-kernel parity.
+- Qt tests run offscreen (`QT_QPA_PLATFORM=offscreen`), which hides palette
+  differences; check unstyled widgets on the native platform as well.
+
+## Building the executable
+
+A single-file 64-bit Windows GUI executable needs no Python, Conda or PySide6
+on the target computer. It embeds the FLIR File SDK's native components, so it
+is not distributed here: build it locally and share it only with users your
+FLIR SDK license permits (check the license and the EAR notice in the
+installed `fnv` package).
+
+`build_exe.bat`:
+
+1. installs/verifies the Python dependencies (`requirements.txt` and
+   `packaging/requirements.txt`);
+2. runs PyInstaller with `packaging/FLIR_Thermal_Player.spec`;
+3. regenerates `release/BUILD_INFO.txt`, `release/SHA256SUMS.txt` and
+   `release/README.txt` via `packaging/finalize_release.py`;
+4. smoke-tests the built executable against the sample recordings
+   `local/data/2.seq` and, when present, `local/data/1.ats`.
+
+The PyInstaller specification explicitly includes the FLIR native DLLs and the
+imageio-ffmpeg encoder binary, and excludes Anaconda's incompatible legacy ICU
+shadow DLL. It also replaces the Conda environment's Visual C++ runtime
+(14.27) with the newest copy found (Windows' own or PySide6's), because
+FileSDK 2026.1 needs 14.40 or newer. The build log lists the runtime it
+bundled.
+
+The smoke test opens each recording, checks that playback advances, exports
+an Excel workbook and runs a TC fit. It runs with a Windows-only `PATH`, so
+nothing from Conda can stand in for a missing bundled DLL, and requires an
+exit code of exactly 0. Only a successful smoke test marks the release
+metadata as verified. A build that fails the smoke test exits with code 2.
+
+## Code conventions
+
+Coordinates and coverage:
+
+- ROI coordinates are continuous image positions in which pixel *i* spans
+  [*i*, *i*+1); flips mirror as W − x. Spots and line endpoints floor and
+  snap to pixel centres; box and ellipse corners clamp to [0, W].
+- ROI geometry text (readouts, extents) uses `geometry.pixel_index` and
+  `geometry.area_extent`, which equal the coverage `roi_coordinates` measures,
+  never the outline's bounding box.
+- `ThermalCanvas._pixel_at` works in device pixels on a device-aligned image
+  rectangle. Test fractional DPI scaling in a subprocess with
+  `QT_SCALE_FACTOR`.
+- Zones are always four-sided (kind `quad`, statistics measured by the app
+  with an exact top-left fill rule); an upright quad covers exactly the
+  pixels of the equivalent box.
+
+Threads, jobs and output:
+
+- Only `DecoderThread` touches the SDK. Jobs that need the open recording
+  (Excel export, TC fit) borrow its handle on the decoder thread.
+- State failures are routed through `DecoderThread.state_failed(request_id, …)`.
+- Exports publish through `jobs.OutputTransaction(replace=<confirmed paths>)`:
+  only files the user confirmed are replaced, and a backup is never lost.
+- Bitmask exports report on `DecoderThread.bitmasks_finished`;
+  `export_finished` belongs to jobs that own the export progress dialog.
+- Value controls (fixed range, isotherms, segmentation) re-seed only on a
+  numerical-domain change (`analysis.value_transition`).
+
+User interface:
+
+- Messages and progress go through `MessageDialog` and `ProgressDialog`,
+  never `QMessageBox` or `QProgressDialog`; errors are owned by the main
+  window, not by `activeWindow()`. Success messages go through
+  `MainWindow._notify` (a notice on the canvas).
+- The window is frameless: eight `EdgeResizeGrip`s, `CaptionButton`s, and the
+  right window edge kept free of controls (`WINDOW_EDGE_RESERVE`).
+- Custom-painted widgets size themselves (`sizeHint`), not through stylesheet
+  metrics. Canvas badge outlines use `strokePath`.
+- Every application instance is set up with `style.apply_app_theme(app)`.
+
+Excel workbook (`workbook.py`):
+
+- XlsxWriter's `constant_memory` mode silently drops cells written to an
+  earlier row; small sheets go through the `_Buffered` proxy.
+- `use_future_functions` costs about 25 s per 5,000 rows, so `AGGREGATE` is
+  written as `_xlfn.AGGREGATE` directly.
+- Excel's open time grows with the number of defined names that row formulas
+  cite, so row formulas cite cells (`_Writer._direct`).
+- Cached formula results must be finite or an Excel error string
+  (`_finite_or`); XlsxWriter writes NaN as `nan`.
+- `write_workbook` owns a private XlsxWriter temporary directory; worksheets
+  are created in `_Writer.build()`.
+- Clock code uses repaired timestamps (`sdktime.TimestampRepair`, which
+  unwraps a New Year rollover relative to the first stamp).
+
+## Design decisions to keep
+
+These were weighed in reviews and chosen on purpose; change them only for a
+new reason.
+
+- **TC fit time match:** near the camera and logger clocks by default, with no
+  fallback to a whole-recording search when nothing matches there (a warning
+  instead): on a fire that spreads cell by cell, TC shapes alone can put the
+  match tens of minutes off. When nothing matches near the clocks, the fit
+  tries the neighbouring whole hours. No hidden per-camera clock correction.
+- **TC fit method:** the search correlates raw counts with each TC's
+  blackbody signal (linear whatever the emissivity), not apparent
+  temperatures; events are chosen by rules that never compare IR with TC; a
+  TC's value is the median of its events, and a common value is given only
+  when the TCs agree.
+- **TC tables:** `TcTable.index` looks a channel up by exact name, then a
+  unique name in any case, then a number, then a unique prefix; ambiguity
+  raises `AmbiguousChannel`. Headers in °F and in kelvin are refused, but "K"
+  and a bare "(F)" are left alone (type-K thermocouples, position labels).
+- **Timing:** a one-preset recording with dropped frames keeps its timing (no
+  trusted camera rate; millisecond stamps would invent gaps). "Every frame"
+  with camera timestamps stays mean-interval sampling.
+- **Zones with gaps:** gaps stay centred on cell boundaries and the box ends
+  lose `gap // 2`.
+- **Emissivity Match:** a candidate is scored only where it covers the rows the
+  highest candidate does, and "All TCs" only where every included TC has a
+  score (`MATCH_PARTS`); *Rows used* counts the rows scored.
+- **Mean-signal areas:** an area measured by its mean signal takes the mean's
+  Status; its max, min and percentiles are blank or grey by their own counts.
+- **Joined presets:** a row's constants are picked with exclusive 0/1 weights
+  (`_pick`), never as a difference from the base preset. A preset with a count
+  offset is left out, not corrected.
+- **Saved fits:** a session's TC fit is tied to the recording's size and
+  modification time plus the open generation; a replacement file with the same
+  size and preserved mtime keeps the fit (no hashing on the GUI thread).
+  Changing the TC file resets the by-frame logger time 0 to the clocks.
+
+## Releasing
+
+1. Bump the version in all four places: `pyproject.toml`,
+   `flir_player/__init__.py` (`__version__`), `packaging/finalize_release.py`
+   (`VERSION`) and `packaging/version_info.txt` (the `filevers` / `prodvers`
+   tuples and the `FileVersion` / `ProductVersion` strings).
+2. Add a `## X.Y.Z — YYYY-MM-DD` section at the top of `CHANGELOG.md`, ending
+   with a `[Full comparison](https://github.com/infinitr0us/FLIR_Player/compare/vA...vB)`
+   link.
+3. Run the full suite with the SDK and samples, and the live Excel tests;
+   build the executable and let its smoke test pass.
+4. Merge to `main` and wait for CI ("Tests (Windows, Python 3.11)") to pass.
+5. Tag `vX.Y.Z` (annotated) and publish a GitHub release. Never attach the
+   executable: it contains the FLIR File SDK.

@@ -3,7 +3,7 @@
 # It is proprietary to FLIR/Teledyne and export-controlled (EAR99). Obtain the
 # matching wheel from FLIR and install it into your environment separately,
 # e.g.:  pip install FileSDK-2026.1.2-cp311-cp311-win_amd64.whl
-# See the "Prerequisites" section of README.md.
+# See the "Requirements" section of README.md.
 PySide6>=6.8,<7
 QtAwesome>=1.3,<2
 numpy>=1.26,<2

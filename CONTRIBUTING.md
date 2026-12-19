@@ -1,8 +1,8 @@
 # Contributing to FLIR Thermal Player
 
 Thanks for your interest in improving the FLIR Thermal Player! This is a
-research-oriented open-source project and contributions of all kinds — bug
-reports, feature ideas, documentation, and code — are welcome.
+research-oriented open-source project, and contributions of all kinds are
+welcome: bug reports, feature ideas, documentation, and code.
 
 ## Before you start
 
@@ -10,7 +10,10 @@ This project is a front end for the **FLIR File SDK** (the `fnv` / `FileSDK`
 package). The SDK is proprietary to FLIR/Teledyne and export-controlled (EAR99),
 so it is **not** distributed here. To run the application or the SDK-dependent
 tests you must obtain the SDK from FLIR and install it yourself. See the
-[Prerequisites](README.md#prerequisites-the-flir-file-sdk) section of the README.
+[Requirements](README.md#requirements) section of the README.
+
+How the code is organized, its conventions, the tests and the release steps
+are described in [docs/development.md](docs/development.md).
 
 **Please never commit any of the following** (they are covered by
 `.gitignore`, but double-check before pushing):
@@ -39,11 +42,12 @@ python flir_player_app.py
 python -m pytest -q
 ```
 
-The suite is data-aware: tests that need the FLIR File SDK or a real recording
-(`local/data/1.ats` / `local/data/2.seq`, in a git-ignored folder) are
-**skipped automatically** when those are absent, so `pytest` runs cleanly on a
-bare clone. To exercise the full suite, install the SDK and place your own
-recordings at those two paths.
+The suite is data-aware: tests that need the FLIR File SDK or a sample
+recording (in the git-ignored `local/data/` folder) are **skipped
+automatically** when those are absent, so `pytest` runs cleanly on a bare
+clone. To exercise more of the suite, install the SDK and place your own
+recordings there; [docs/development.md](docs/development.md#tests) lists the
+names the tests look for.
 
 ## Pull requests
 
