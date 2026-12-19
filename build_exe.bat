@@ -1,11 +1,16 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-rem Use the Conda environment named FLIR when Conda is on PATH, else the python on PATH.
+rem Python: an activated venv or Conda environment (other than base) as it is; else
+rem the Conda environment named FLIR when Conda is on PATH; else the python on PATH.
+if defined VIRTUAL_ENV goto :python_ready
+if defined CONDA_DEFAULT_ENV if /I not "%CONDA_DEFAULT_ENV%"=="base" goto :python_ready
 where activate.bat >nul 2>nul
 if errorlevel 1 goto :python_ready
 call activate.bat FLIR
-if errorlevel 1 goto :error
+if not errorlevel 1 goto :python_ready
+echo No Conda environment named FLIR: create it, or activate the environment to build with first.
+goto :error
 :python_ready
 
 rem Install/verify Python dependencies (idempotent, quick when satisfied)

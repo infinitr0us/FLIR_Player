@@ -168,7 +168,10 @@ is not distributed here: build it locally and share it only with users your
 FLIR SDK license permits (check the license and the EAR notice in the
 installed `fnv` package).
 
-`build_exe.bat`:
+`build_exe.bat` builds with the Python environment you have activated (a venv,
+or a Conda environment other than base); otherwise it activates a Conda
+environment named `FLIR` when Conda is on the `PATH` (and stops if there is
+none), and else uses the `python` on the `PATH`. Then it:
 
 1. installs/verifies the Python dependencies (`requirements.txt` and
    `packaging/requirements.txt`);

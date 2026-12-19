@@ -61,8 +61,9 @@ python flir_player_app.py                 # or open a recording directly:
 python flir_player_app.py recording.seq
 ```
 
-`run.bat` does the same with a double-click, after activating a Conda
-environment named `FLIR` when Conda is on the `PATH`.
+`run.bat` does the same with a double-click. It uses the Python environment
+you have activated; otherwise it activates a Conda environment named `FLIR`
+when Conda is on the `PATH`, and else runs the `python` on the `PATH`.
 
 ## Standalone Windows executable
 

@@ -47,9 +47,10 @@ python -m pytest -q
 The suite is data-aware: tests that need the FLIR File SDK or a sample
 recording (in the git-ignored `local/data/` folder) are **skipped
 automatically** when those are absent, so `pytest` runs cleanly on a bare
-clone. To exercise more of the suite, install the SDK and place your own
-recordings there; [docs/development.md](docs/development.md#tests) lists the
-names the tests look for.
+clone. With the SDK installed, the SDK tests that need no recording run too.
+The tests that read a sample check exact values of the maintainer's sample
+files, so they cannot run on other recordings; see
+[docs/development.md](docs/development.md#tests).
 
 ## Pull requests
 
