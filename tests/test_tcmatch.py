@@ -484,15 +484,15 @@ def test_sample_recording_on_the_a700_clip() -> None:
 # --- 0922 regression (opt-in: reads a 65 GB recording) ------------------------------------------
 
 
-NOTES_0922 = Path(__file__).resolve().parents[1] / "local" / "notes" / "2026-10-04-0922-fire-test"
+TC_0922 = SAMPLES / "0922" / "0922_TC_Temperature.xlsx"  # the 0922 TC table (private, local only)
 
 
 @pytest.mark.skipif(os.environ.get("FLIR_TCMATCH_0922") != "1"
-                    or not (SAMPLES / "0922" / "0922_A700.seq").exists(),
-                    reason="set FLIR_TCMATCH_0922=1 with local/data/0922/0922_A700.seq present")
+                    or not (SAMPLES / "0922" / "0922_A700.seq").exists() or not TC_0922.exists(),
+                    reason="set FLIR_TCMATCH_0922=1 with local/data/0922/0922_A700.seq and the TC table present")
 def test_0922_a700_reproduces_the_one_off_analysis(tmp_path) -> None:
     options = MatchOptions(roi=(250, 380, 560, 480), scope=(0, 2087), valid={"T2": ((0, 1150),)})
-    result = tcmatch.run(SAMPLES / "0922" / "0922_A700.seq", NOTES_0922 / "inputs" / "0922_TC_Temperature.xlsx",
+    result = tcmatch.run(SAMPLES / "0922" / "0922_A700.seq", TC_0922,
                          options, out_dir=tmp_path, cache_dir=SAMPLES / "0922" / "cache" / "tcmatch")
     assert abs(result.lag_s - 730) <= 2
     t1, t2, t3 = result.channels
@@ -881,8 +881,7 @@ def test_f4_status_text_and_text_readings_do_not_cut_the_table() -> None:
     assert summed.names == ("A", "B") and summed.times.tolist() == [0.0, 1.0, 2.0, 3.0, 4.0]
     assert any("after the data" in note for note in summed.notes)
     # the 0922 layout (a note and its value above the data) still parses
-    table = read_tc_table(NOTES_0922 / "inputs" / "0922_TC_Temperature.xlsx") if (
-        NOTES_0922 / "inputs" / "0922_TC_Temperature.xlsx").exists() else None
+    table = read_tc_table(TC_0922) if TC_0922.exists() else None
     if table is not None:
         assert table.names[1] == "T2 (BatteryCell#6)" and table.times[0] == 0.0 and table.times.size == 2248
 

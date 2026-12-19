@@ -10,7 +10,7 @@ Two problems of the 0922 A700 SEQ:
   applies it on open.
 
 ``local/data/a700_clip.seq`` holds the first 150 frames of that recording with
-its saved workspace (``local/notes/2026-10-04-0922-fire-test/make_a700_clip.py``).
+its saved workspace (made by ``local/tools/make_a700_clip.py``).
 """
 from __future__ import annotations
 

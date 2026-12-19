@@ -90,7 +90,7 @@ def pytest_collection_modifyitems(config, items):  # noqa: D401
         needs_ats = "1.ats" in source
         needs_csq = "3.csq" in source
         # a700_clip.seq: first 150 frames of the 0922 A700 SEQ with its ResearchIR
-        # workspace (local/notes/2026-10-04-0922-fire-test/make_a700_clip.py)
+        # workspace (made by local/tools/make_a700_clip.py)
         needs_a700 = "CLIP" in source and "a700_clip.seq" in inspect.getsource(item.module)
         if not (needs_seq or needs_ats or needs_csq or needs_a700):
             continue
